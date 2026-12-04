@@ -12,17 +12,28 @@ This project upgrades the supplied JEE Arena HTML prototype while keeping its ex
 - WebRTC peer-to-peer camera/microphone with Supabase Broadcast signalling
 - Cloud match history with full question, selected answer, correct answer, and explanation data
 - Existing question-review and “Practise this question” flow retained
+- Published PYQ Papers catalogue with search, exam/year filters, pagination, and original PDF links (AIEEE 2002–2012; JEE Main 2013–2025)
 - Row Level Security (RLS) policies for profiles, matches, answers, chat, history, and private realtime topics
 
 ## Project files
 
 ```text
-jee-arena-online/
-├── index.html                 # Existing JEE Arena UI + online client
-├── supabase-config.js         # Your Supabase URL + anon/public key
-├── README.md
-└── supabase/
-    └── schema.sql             # Tables, RLS, matchmaking RPCs, realtime access
+Study_Arena/
+├── index.html                 # JEE Arena UI + online client + PYQ catalogue
+├── data/
+│   └── pyq_papers_2002_2025.csv  # 173 original paper links and metadata
+├── scripts/
+│   ├── check_pyq_catalogue.py # Catalogue integrity checks
+│   ├── check_pyq_ui.py        # PYQ page/navigation/JS checks
+│   └── validate_pyq_links.py  # Optional HTTP link checks
+├── supabase-config.js         # Supabase URL + public publishable key
+├── supabase/
+│   ├── schema.sql             # Existing app tables/RLS/matchmaking
+│   ├── migrations/
+│   │   └── 20261205_create_pyq_library.sql
+│   └── seed/
+│       └── pyq_papers_2002_2025.sql
+└── README.md
 ```
 
 ## 1. Create a Supabase project
@@ -135,6 +146,49 @@ A player is only matched with another real player who is currently in the queue.
 - Match history is saved to Supabase after the player submits/finishes a match. Guest/offline practice is not synced to the cloud.
 - Match progress is realtime, but each player answers at their own pace. The app shows the opponent's answer count and score rather than forcing both players onto the same question at the same instant.
 - Browser-to-browser WebRTC can fail without TURN even when the rest of the multiplayer game works. For a public production launch, configure a managed TURN provider and test on mobile data and campus Wi-Fi.
+
+
+## 8. PYQ paper catalogue
+
+The published app includes a **PYQ Papers** entry in desktop and mobile navigation. It displays a searchable catalogue of 173 original PDF links:
+
+- 15 AIEEE paper records (2002–2012)
+- 158 JEE Main paper records (2013–2025)
+
+Use the search box to find a paper by title, year, session, date, or shift. Use the exam/year filters to narrow the list. Open PDF takes you to the original Google Drive source.
+
+### Important content and verification limits
+
+- This is currently a paper-link directory, not an extracted in-app question bank.
+- All 173 source records are marked unverified. The PDFs, question metadata, and answer keys have not been individually checked.
+- No question text, diagrams, or answers from these PDFs are reproduced in the app.
+- Public PDF links do not automatically grant permission to republish their contents.
+- These unverified papers are not loaded into 1v1 battles. The existing battle still uses the question set already in the app.
+- The supplied catalogue does not include 2026 papers.
+
+### Catalogue checks
+
+Run these commands from the repository root:
+
+```bash
+python scripts/check_pyq_catalogue.py
+python scripts/check_pyq_ui.py
+python scripts/validate_pyq_links.py
+```
+
+The first two validate the CSV structure, page controls, navigation, and inline JavaScript syntax. The link validator requires network access and checks only HTTP response status; it does not verify PDF contents or answer accuracy.
+
+### Supabase PYQ database files
+
+The PYQ database schema and metadata seed are prepared separately:
+
+1. Review `supabase/migrations/20261205_create_pyq_library.sql`.
+2. Apply that migration in the intended Supabase project.
+3. Review and run `supabase/seed/pyq_papers_2002_2025.sql`.
+
+The seed inserts metadata and source URLs only. All 173 records are inserted as `unverified`, so they remain hidden under the approved-only read policies. No question text or correct answers are included. **These SQL files have been committed to GitHub but have not been applied to the live Supabase project.**
+
+Do not mark papers approved until their source PDFs, answer keys, and reuse permissions have been checked. Keep correct answers out of browser-readable tables; use a trusted server/Edge Function for question delivery and answer validation before adding PYQs to competitive matches.
 
 ## Troubleshooting
 
