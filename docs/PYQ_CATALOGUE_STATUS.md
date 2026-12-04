@@ -90,3 +90,15 @@ confirms that a PDF contains the correct paper or that its answer key is accurat
 - [ ] Confirm the GitHub Actions run succeeds before merge.
 - [ ] Browser-test the feature branch, including mobile layout, search, filters, pagination, and PDF links.
 - [ ] Apply the schema migration and metadata seed to Supabase only after reviewing and approving both SQL files.
+
+
+## Release status — 5 December 2026
+
+- [x] Feature PR #1 merged into `main` (release commit: `60b5314bebe3d614004c6d5c2907af620f1b812b`).
+- [x] GitHub Actions catalogue and UI checks passed on the release commit.
+- [x] GitHub Pages build and deployment completed successfully for the release commit.
+- [x] The published site includes the PYQ Papers catalogue interface and the 173-record CSV.
+- [ ] Supabase schema migration and metadata seed are prepared but have **not** been applied to the live project.
+- [ ] The original PDF URLs and answer keys remain individually unverified; no question text is loaded into battles.
+
+The published PYQ page currently acts as a searchable paper directory that opens original PDFs. It is not yet a verified in-app question bank or a source of battle questions.
