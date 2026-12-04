@@ -9,7 +9,7 @@ on:
       - "scripts/**"
       - ".github/workflows/pyq-checks.yml"
   push:
-    branches: [feature/jee-pyq-library]
+    branches: [main, feature/jee-pyq-library]
     paths:
       - "index.html"
       - "data/**"
