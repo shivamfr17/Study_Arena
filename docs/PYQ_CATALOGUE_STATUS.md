@@ -43,11 +43,12 @@ The source lists AIEEE papers for 2002–2012 and JEE Main papers for 2013–202
 - A publicly accessible PDF is not automatically licensed for republication. Until reuse permissions are checked, the app should link to the original source rather than copy question text or diagrams.
 - Do not use these papers in scored 1v1 battles until the question content and correct answers have been independently verified and answer keys are kept server-side.
 
-## Next import stages
+## Import progress
 
-1. Add the 173 metadata records as a versioned data file.
-2. Validate source URLs and paper metadata.
-3. Check reuse permissions for each source.
-4. Extract question text and diagrams only where permitted.
-5. Independently verify answer keys.
-6. Load approved questions and answer keys into separate database tables, with no public read policy for answer keys.
+- [x] Added the 173-row metadata catalogue at `data/pyq_papers_2002_2025.csv` on the feature branch.
+- [x] Checked that the committed CSV contains 173 Google Drive PDF links with 173 unique file IDs.
+- [ ] Validate that every source URL opens and that the linked PDF matches its metadata.
+- [ ] Check reuse permissions for each source.
+- [ ] Extract question text and diagrams only where permitted.
+- [ ] Independently verify answer keys.
+- [ ] Load approved questions and answer keys into separate database tables, with no public read policy for answer keys.
