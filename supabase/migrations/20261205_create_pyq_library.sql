@@ -59,6 +59,12 @@ alter table public.pyq_papers enable row level security;
 alter table public.pyq_questions enable row level security;
 alter table public.pyq_answer_keys enable row level security;
 
+-- Explicit API privileges: public users can only read approved paper metadata
+-- and approved questions. Answer keys stay inaccessible to browser roles.
+grant usage on schema public to anon, authenticated;
+grant select on public.pyq_papers, public.pyq_questions to anon, authenticated;
+revoke all on public.pyq_answer_keys from anon, authenticated, public;
+
 drop policy if exists "Anyone can view approved PYQ papers" on public.pyq_papers;
 create policy "Anyone can view approved PYQ papers"
   on public.pyq_papers for select to anon, authenticated
