@@ -1,0 +1,53 @@
+# JEE PYQ Catalogue — Import Status
+
+## Source and scope
+
+The initial catalogue was extracted from the user-provided Gist Markdown source:
+
+https://gist.github.com/Alimammiya/d4279f7660aa6eca1fc873d81a4fdeaf
+
+The source lists AIEEE papers for 2002–2012 and JEE Main papers for 2013–2025. It contains 173 unique Google Drive PDF links:
+
+- AIEEE: 15 records
+- JEE Main: 158 records
+- Total: 173 records
+
+## Records by year
+
+| Year | Records |
+|---|---:|
+| 2002–2011 | 1 per year |
+| 2012 | 5 |
+| 2013 | 5 |
+| 2014 | 5 |
+| 2015 | 3 |
+| 2016 | 3 |
+| 2017 | 3 |
+| 2018 | 5 |
+| 2019 | 16 |
+| 2020 | 16 |
+| 2021 | 26 |
+| 2022 | 22 |
+| 2023 | 24 |
+| 2024 | 20 |
+| 2025 | 10 |
+
+## Data integrity and limitations
+
+- The 173 source URLs were deduplicated.
+- Each catalogue row should retain exam, year, session/date/shift where available, paper title, and source PDF URL.
+- All records are **unverified**: the linked PDFs and their answer keys have not yet been individually opened and checked.
+- The source article says the PDFs include answer keys, but that claim has not been independently verified.
+- The source does not include 2026 papers.
+- This is a paper-link catalogue, **not** an extracted question bank. No question text, diagrams, or answer keys have been imported.
+- A publicly accessible PDF is not automatically licensed for republication. Until reuse permissions are checked, the app should link to the original source rather than copy question text or diagrams.
+- Do not use these papers in scored 1v1 battles until the question content and correct answers have been independently verified and answer keys are kept server-side.
+
+## Next import stages
+
+1. Add the 173 metadata records as a versioned data file.
+2. Validate source URLs and paper metadata.
+3. Check reuse permissions for each source.
+4. Extract question text and diagrams only where permitted.
+5. Independently verify answer keys.
+6. Load approved questions and answer keys into separate database tables, with no public read policy for answer keys.
