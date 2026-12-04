@@ -67,3 +67,15 @@ The first command checks the CSV header, expected 173-row count, exam split,
 unique source URLs, and Google Drive link format without using the network.
 The second checks whether source URLs respond over HTTP. Neither command
 confirms that a PDF contains the correct paper or that its answer key is accurate.
+
+
+## Study Arena interface
+
+- [x] Added a PYQ Papers page to the existing app navigation (desktop and mobile).
+- [x] Added search by title/year/session/date/shift, exam and year filters, and pagination.
+- [x] Loaded the catalogue from `data/pyq_papers_2002_2025.csv` at runtime.
+- [x] Added safe links to the original Google Drive PDFs.
+- [x] Clearly labelled every catalogue record as unverified and kept it out of the live battle question engine.
+- [ ] Deploy this feature branch to a preview and test it in a browser.
+- [ ] Review and apply the Supabase migration only after approval; no live migration has been applied.
+- [ ] Verify PDF contents, answer keys, and reuse permissions before importing question content.
