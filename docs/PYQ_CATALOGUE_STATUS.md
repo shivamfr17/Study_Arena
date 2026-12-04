@@ -53,3 +53,17 @@ The source lists AIEEE papers for 2002–2012 and JEE Main papers for 2013–202
 - [ ] Extract question text and diagrams only where permitted.
 - [ ] Independently verify answer keys.
 - [ ] Load approved questions and answer keys into separate database tables, with no public read policy for answer keys.
+
+## Local checks
+
+Run these from the repository root:
+
+```bash
+python scripts/check_pyq_catalogue.py
+python scripts/validate_pyq_links.py
+```
+
+The first command checks the CSV header, expected 173-row count, exam split,
+unique source URLs, and Google Drive link format without using the network.
+The second checks whether source URLs respond over HTTP. Neither command
+confirms that a PDF contains the correct paper or that its answer key is accurate.
