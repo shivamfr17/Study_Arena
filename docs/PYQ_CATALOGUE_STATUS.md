@@ -47,7 +47,8 @@ The source lists AIEEE papers for 2002–2012 and JEE Main papers for 2013–202
 
 - [x] Added the 173-row metadata catalogue at `data/pyq_papers_2002_2025.csv` on the feature branch.
 - [x] Checked that the committed CSV contains 173 Google Drive PDF links with 173 unique file IDs.
-- [ ] Validate that every source URL opens and that the linked PDF matches its metadata.
+- [ ] Run `python scripts/validate_pyq_links.py` from the repository root to check source URL responses; review `reports/pyq_link_validation.csv`.
+- [ ] Manually open each PDF and confirm that its contents match the listed year/session/date/shift.
 - [ ] Check reuse permissions for each source.
 - [ ] Extract question text and diagrams only where permitted.
 - [ ] Independently verify answer keys.
