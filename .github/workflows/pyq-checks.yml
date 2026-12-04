@@ -1,0 +1,44 @@
+name: PYQ catalogue checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/pyq-checks.yml"
+  push:
+    branches: [feature/jee-pyq-library]
+    paths:
+      - "index.html"
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/pyq-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pyq:
+    name: Validate PYQ catalogue and interface
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check catalogue structure
+        run: python scripts/check_pyq_catalogue.py
+
+      - name: Check PYQ page and JavaScript syntax
+        run: python scripts/check_pyq_ui.py
