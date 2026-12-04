@@ -23,8 +23,11 @@ def install_pickle_classes():
     class Chapter: pass
     Question.__module__ = qmod.__name__; Chapter.__module__ = cmod.__name__
     qmod.Question = Question; cmod.Chapter = Chapter
+    package.core = core
+    core.question = qmod; core.chapter = cmod
     sys.modules.update({"jee_data_base":package,"jee_data_base.core":core,
-                        qmod.__name__:qmod,cmod.__name__:cmod})
+                        qmod.__name__:qmod,cmod.__name__:cmod,
+                        "core":core,"core.question":qmod,"core.chapter":cmod})
 
 def clean_html(value: Any) -> str:
     if not isinstance(value, str): return str(value or "")
@@ -36,8 +39,13 @@ def load_questions():
     if not DB_FILE.exists():
         urllib.request.urlretrieve(DB_URL, DB_FILE)
     install_pickle_classes()
+    class CompatibleUnpickler(pickle.Unpickler):
+        def find_class(self, module, name):
+            if name == "Question": return sys.modules["jee_data_base.core.question"].Question
+            if name == "Chapter": return sys.modules["jee_data_base.core.chapter"].Chapter
+            return super().find_class(module, name)
     with DB_FILE.open("rb") as f:
-        chapters = pickle.load(f)
+        chapters = CompatibleUnpickler(f).load()
     result = {}
     for chapter in chapters.values():
         for q in getattr(chapter, "question_dict", {}).values():
