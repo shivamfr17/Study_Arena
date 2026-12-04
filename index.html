@@ -501,7 +501,7 @@
     <button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="history"><span>↺</span>History</button><button data-page="play"><span>⚔</span>Play</button><button data-page="practice"><span>▤</span>Practice</button><button data-page="leaderboard"><span>♜</span>Ranks</button><button data-page="profile"><span>◉</span>Profile</button>
   </nav>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div><div class="auth-modal" id="authModal" role="dialog" aria-modal="true"><div class="auth-card"><div class="eyebrow">JEE ARENA ACCOUNT</div><h2>Sign in to play online</h2><p>Your rating, matches and question reviews follow your account across devices.</p><input class="field" id="authDisplayName" placeholder="Display name (new account)" maxlength="28"><input class="field" id="authEmail" type="email" placeholder="Email address"><input class="field" id="authPassword" type="password" placeholder="Password (min. 8 characters)"><div class="auth-actions"><button class="btn btn-primary" id="authSignIn">Sign in</button><button class="btn btn-outline" id="authSignUp">Create account</button><button class="btn btn-ghost" id="authClose">Cancel</button></div><p class="notice" id="authMessage" aria-live="polite"></p></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><div class="auth-modal" id="authModal" role="dialog" aria-modal="true"><div class="auth-card"><div class="eyebrow">JEE ARENA ACCOUNT</div><h2>Sign in to play online</h2><p>Your rating, matches and question reviews follow your account across devices.</p><input class="field" id="authDisplayName" placeholder="Display name (new account)" maxlength="28"><input class="field" id="authEmail" type="email" placeholder="Email address"><input class="field" id="authPassword" type="password" placeholder="Password (min. 8 characters)"><div class="auth-actions"><button class="btn btn-primary" id="authSignIn">Sign in</button><button class="btn btn-outline" id="authSignUp">Create account</button><button class="btn btn-outline" id="authGoogle">Continue with Google</button><button class="btn btn-ghost" id="authClose">Cancel</button></div><p class="notice" id="authMessage" aria-live="polite"></p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
 <div class="match-overlay" id="matchOverlay" role="dialog" aria-modal="true" aria-live="polite">
@@ -931,6 +931,12 @@ function authUI(){
 }
 document.getElementById('authOpen').onclick=async()=>{if(player){await exitOnline();await db.auth.signOut();}else authModal.classList.add('show');};
 document.getElementById('authClose').onclick=()=>authModal.classList.remove('show');
+document.getElementById('authGoogle').onclick=async()=>{
+ if(!db)return authSay('Supabase is not configured.');
+ authSay('Redirecting to Google…');
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://shivamfr17.github.io/Study_Arena/'}});
+ if(error)authSay(error.message);
+};
 document.getElementById('authSignIn').onclick=async()=>{
  if(!db)return authSay('Set Supabase URL and anon key in supabase-config.js.');
  const {error}=await db.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value});
