@@ -23,6 +23,8 @@ EXPECTED_PAGES = {
     "home", "play", "practice", "papers", "battle", "history",
     "leaderboard", "profile",
 }
+# Battle is opened from the Play flow, not from a separate navigation tab.
+EXPECTED_NAV_PAGES = EXPECTED_PAGES - {"battle"}
 REQUIRED_PYQ_IDS = {
     "pyqSearch", "pyqExam", "pyqYear", "pyqCount", "pyqList",
     "pyqPrev", "pyqNext", "pyqPageLabel",
@@ -117,7 +119,7 @@ def check_html() -> None:
     if not EXPECTED_PAGES.issubset(parser.page_sections):
         fail("missing page sections: " + ", ".join(sorted(EXPECTED_PAGES - parser.page_sections)))
     for nav_name in ("nav", "mobile-nav"):
-        missing = EXPECTED_PAGES - parser.nav_pages[nav_name]
+        missing = EXPECTED_NAV_PAGES - parser.nav_pages[nav_name]
         if missing:
             fail(f"{nav_name} is missing pages: " + ", ".join(sorted(missing)))
     if "./data/pyq_papers_2002_2025.csv" not in HTML_FILE.read_text(encoding="utf-8"):
