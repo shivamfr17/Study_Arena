@@ -79,3 +79,14 @@ confirms that a PDF contains the correct paper or that its answer key is accurat
 - [ ] Deploy this feature branch to a preview and test it in a browser.
 - [ ] Review and apply the Supabase migration only after approval; no live migration has been applied.
 - [ ] Verify PDF contents, answer keys, and reuse permissions before importing question content.
+
+
+## Release checks and database seed
+
+- [x] Added `scripts/check_pyq_ui.py` to check catalogue structure, page sections, desktop/mobile navigation, PYQ controls, and inline JavaScript syntax (Node.js required).
+- [x] Added `.github/workflows/pyq-checks.yml` to run the catalogue and UI checks on relevant pushes and pull requests.
+- [x] Added `supabase/seed/pyq_papers_2002_2025.sql` with the 173 paper metadata records only. Every row is inserted as `unverified`; no question text or answer keys are included.
+- [x] Fixed the page-state list to include Match History.
+- [ ] Confirm the GitHub Actions run succeeds before merge.
+- [ ] Browser-test the feature branch, including mobile layout, search, filters, pagination, and PDF links.
+- [ ] Apply the schema migration and metadata seed to Supabase only after reviewing and approving both SQL files.
