@@ -1,4 +1,4 @@
-import os, pickle, sys, types, urllib.request
+import hashlib, os, pickle, sys, types, urllib.request
 from pathlib import Path
 from typing import Any
 from fastapi import FastAPI, HTTPException, Query
@@ -7,6 +7,7 @@ from pydantic import BaseModel
 import bleach
 
 DB_URL = os.getenv("PYQ_DATABASE_URL", "https://github.com/HostServer001/jee_mains_pyqs_data_base/releases/download/v007/1762787474-DataBaseChapters-v007.pkl")
+DB_SHA256 = os.getenv("PYQ_DATABASE_SHA256", "7f6ac2edccbaf9d7c23bfc8c214e0cc658ebbb8f25a78280e250bf7ceb5b4a9a")
 CACHE = Path(os.getenv("PYQ_CACHE_DIR", "/tmp/pyq-cache"))
 CACHE.mkdir(parents=True, exist_ok=True)
 DB_FILE = CACHE / "jee-main-database-v007.pkl"
@@ -37,7 +38,16 @@ def clean_html(value: Any) -> str:
 
 def load_questions():
     if not DB_FILE.exists():
-        urllib.request.urlretrieve(DB_URL, DB_FILE)
+        temp_file = DB_FILE.with_suffix(".download")
+        try:
+            urllib.request.urlretrieve(DB_URL, temp_file)
+            temp_file.replace(DB_FILE)
+        finally:
+            temp_file.unlink(missing_ok=True)
+    digest = hashlib.sha256(DB_FILE.read_bytes()).hexdigest()
+    if digest.lower() != DB_SHA256.lower():
+        DB_FILE.unlink(missing_ok=True)
+        raise RuntimeError("PYQ database SHA-256 verification failed; refusing to unpickle it")
     install_pickle_classes()
     class CompatibleUnpickler(pickle.Unpickler):
         def find_class(self, module, name):
