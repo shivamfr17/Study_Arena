@@ -94,6 +94,9 @@ begin
     and mp.user_id=v_uid and mp.left_at is null
  ) then raise exception 'You are not an active player in this match'; end if;
 
+ -- Serialise first-time assignment so both players always read one identical set.
+ perform pg_advisory_xact_lock(hashtext(p_match_id::text));
+
  select count(*) into v_count
  from public.arena_match_questions where match_id=p_match_id;
 
