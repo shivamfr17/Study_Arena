@@ -1210,14 +1210,15 @@ renderQuestion=function(){renderQuestionLocal();if(matchId&&!practiceMode)sendMa
 const finishMatchLocal=finishMatch;
 finishMatch=async function(){
  if(!matchId||matchSaved){finishMatchLocal();return;}
- matchSaved=true;await sendMatchEvent('finish',{score,answered:ownAnswered});
- const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],correctIndex:q.answer,explanation:q.explanation,selectedIndex:questionStates[i]==='answered'?(answerSelections[i]??null):null,status:questionStates[i]||'not-visited'}));
- const answered=items.filter(x=>x.selectedIndex!==null).length,correct=items.filter(x=>x.selectedIndex===x.correctIndex).length;
- const result=correct>opponentScore?'win':correct<opponentScore?'loss':'draw';
- const {error}=await db.from('match_history').insert({match_id:matchId,user_id:player.id,opponent_name:opponentName,opponent_score:opponentScore,correct,answered,total:questions.length,items,result});
- if(error)console.warn('History save:',error.message);
- matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:questions.length,items,opponent_name:opponentName,opponent_score:opponentScore,result});renderMatchHistory();
- clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Match report saved to your account.');await exitOnline();
+ const finishedMatchId=matchId;
+ const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
+ const {data,error}=await db.rpc('finish_arena_match',{p_items:items});
+ if(error||!data?.saved){toast(error?.message||'Could not securely save match results.');return;}
+ matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
+ const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
+ matchHistory.unshift({date:new Date().toLocaleString(),cloudId:finishedMatchId,correct:data.correct,answered:data.answered,total:data.total,items:trustedItems,opponent_name:opponentName,opponent_score:data.opponent_score,result:data.result});
+ renderMatchHistory();
+ clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Verified match report saved.');await exitOnline();
 };
 function drawMessage(m){const box=document.getElementById('chatMessages');if(box.querySelector('[data-mid="'+m.id+'"]'))return;const div=document.createElement('div');div.className='message';div.dataset.mid=m.id;const b=document.createElement('strong');b.textContent=(m.display_name||'Player')+': ';div.append(b,document.createTextNode(m.body));box.append(div);box.scrollTop=box.scrollHeight;}
 async function loadMessages(){const {data}=await db.from('match_messages').select('*').eq('match_id',matchId).order('created_at').limit(100);const box=document.getElementById('chatMessages');box.innerHTML='';(data||[]).forEach(drawMessage);}
