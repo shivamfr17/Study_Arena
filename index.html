@@ -1202,7 +1202,7 @@ chooseAnswer=async function(i){
  chooseAnswerLocal(i);
  if(matchId&&!practiceMode){
   ownAnswered=Object.values(questionStates).filter(x=>x==='answered').length;
-  await sendMatchEvent('answer',{question_index:currentQuestion,selected_index:i,correct:data.correct,answered:ownAnswered});
+  await sendMatchEvent('answer',{question_index:currentQuestion,selected_index:i,correct:data.correct,score,answered:ownAnswered});
  }
 };
 const renderQuestionLocal=renderQuestion;
