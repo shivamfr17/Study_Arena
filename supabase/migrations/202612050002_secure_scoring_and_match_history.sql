@@ -67,7 +67,8 @@ begin
  v_is_correct:=(p_selected_index=v_correct_index);
  insert into public.match_answers(match_id,user_id,question_index,selected_index,correct,answered_at)
  values(p_match_id,v_uid,p_question_index,p_selected_index,v_is_correct,now())
- on conflict(match_id,user_id,question_index) do update set selected_index=excluded.selected_index,correct=excluded.correct,answered_at=now();
+ on conflict(match_id,user_id,question_index) do nothing;
+ if not found then raise exception 'You have already answered this question'; end if;
  return jsonb_build_object('accepted',true,'correct',v_is_correct,'correct_index',v_correct_index,'explanation',v_explanation);
 end; $$;
 revoke all on function public.submit_arena_answer(uuid,integer,integer) from public,anon;
