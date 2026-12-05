@@ -618,32 +618,32 @@
   const questions = [
     {
       subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE MAIN · MEDIUM', prompt: 'Evaluate the following integral.', math: String.raw`\[ I=\int_{0}^{\pi/2}\frac{\sin x}{1+\cos^2 x}\,dx \]`,
-      options: [String.raw`\(\frac{\pi}{2}\)`, String.raw`\(\frac{\pi}{4}\)`, String.raw`\(\ln 2\)`, String.raw`\(1\)`], answer: 1,
+      options: [String.raw`\(\frac{\pi}{2}\)`, String.raw`\(\frac{\pi}{4}\)`, String.raw`\(\ln 2\)`, String.raw`\(1\)`], questionId: 'practice-starter-math-integration',
       explanation: String.raw`Put \(u=\cos x\), so \(du=-\sin x\,dx\). The limits change from \(1\) to \(0\). Thus \(I=\int_0^1\frac{1}{1+u^2}\,du=\left[\tan^{-1}u\right]_0^1=\frac{\pi}{4}\).`
     },
     {
       subject: 'Mathematics', topic: 'Limits', level: 'JEE MAIN · EASY', prompt: 'Evaluate the limit.', math: String.raw`\[ \lim_{x\to 0}\frac{\sqrt{1+x}-\sqrt{1-x}}{x} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(\infty\)`], answer: 1,
+      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(\infty\)`], questionId: 'practice-starter-math-limits',
       explanation: String.raw`Rationalise the numerator. The expression becomes \(\frac{2}{\sqrt{1+x}+\sqrt{1-x}}\), which tends to \(1\).`
     },
     {
       subject: 'Mathematics', topic: 'Matrices', level: 'JEE MAIN · MEDIUM', prompt: 'Find the determinant of the following matrix.', math: String.raw`\[ A=\begin{vmatrix}1&2&3\\0&1&4\\5&6&0\end{vmatrix} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(5\)`, String.raw`\(\, -1\)`], answer: 1,
+      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(5\)`, String.raw`\(\, -1\)`], questionId: 'practice-starter-math-matrices',
       explanation: String.raw`Expanding along the first row gives \(1(0-24)-2(0-20)+3(0-5)=1\).`
     },
     {
       subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE ADVANCED · CHALLENGE', prompt: 'For the integral below, identify the correct equivalent expression. The full expression is kept on one mathematical line and can be scrolled on smaller screens.', math: String.raw`\[ I=\int_0^1\!\int_0^{1-x}\left(\frac{x+y}{1+x^2+y^2}+\frac{1}{(1+x+y)^2}\right)\,dy\,dx \]`,
-      options: [String.raw`\(\text{Use }u=x+y\)`, String.raw`\(\text{Use }u=x-y\)`, String.raw`\(\text{Use }u=xy\)`, String.raw`\(\text{None of these}\)`], answer: 0,
+      options: [String.raw`\(\text{Use }u=x+y\)`, String.raw`\(\text{Use }u=x-y\)`, String.raw`\(\text{Use }u=xy\)`, String.raw`\(\text{None of these}\)`], questionId: 'practice-starter-math-double-integral',
       explanation: String.raw`A useful first substitution is based on the repeated sum \(x+y\). For a real question bank, store the full verified solution alongside the expression.`
     },
     {
       subject: 'Physics', topic: 'Work, Power and Energy', level: 'JEE MAIN · EASY', prompt: 'A body of mass m moves with speed v. Its kinetic energy is:', math: String.raw`\[ K=\,? \]`,
-      options: [String.raw`\(mv\)`, String.raw`\(mv^2\)`, String.raw`\(\frac12 mv^2\)`, String.raw`\(2mv^2\)`], answer: 2,
+      options: [String.raw`\(mv\)`, String.raw`\(mv^2\)`, String.raw`\(\frac12 mv^2\)`, String.raw`\(2mv^2\)`], questionId: 'practice-starter-physics-kinetic-energy',
       explanation: String.raw`The kinetic energy of a body is \(K=\frac12 mv^2\).`
     },
     {
       subject: 'Chemistry', topic: 'Chemical Equilibrium', level: 'JEE MAIN · MEDIUM', prompt: 'For the equilibrium shown, write the expression for the equilibrium constant Kc.', math: String.raw`\[ aA+bB\rightleftharpoons cC+dD \]`,
-      options: [String.raw`\(\frac{[A]^a[B]^b}{[C]^c[D]^d}\)`, String.raw`\(\frac{[C]^c[D]^d}{[A]^a[B]^b}\)`, String.raw`\([A+B+C+D]\)`, String.raw`\(\frac{[C]+[D]}{[A]+[B]}\)`], answer: 1,
+      options: [String.raw`\(\frac{[A]^a[B]^b}{[C]^c[D]^d}\)`, String.raw`\(\frac{[C]^c[D]^d}{[A]^a[B]^b}\)`, String.raw`\([A+B+C+D]\)`, String.raw`\(\frac{[C]+[D]}{[A]+[B]}\)`], questionId: 'practice-starter-chemistry-equilibrium',
       explanation: String.raw`For a general reaction, products appear in the numerator and reactants in the denominator, each raised to their stoichiometric coefficients.`
     }
   ];
@@ -1186,23 +1186,41 @@ async function setupMatchRealtime(){
 async function sendMatchEvent(event,payload){if(matchChannel)await matchChannel.send({type:'broadcast',event,payload:{...payload,user_id:player.id}});}
 function showOpponentProgress(){const el=document.getElementById('matchOpponentRating');if(el)el.textContent=opponentScore+' pts · '+opponentAnswered+'/'+questions.length+' answered';}
 const chooseAnswerLocal=chooseAnswer;
-chooseAnswer=function(i){
+chooseAnswer=async function(i){
+ if(selectedAnswer!==null)return;
+ selectedAnswer=-2;
+ const q=questions[currentQuestion%questions.length];
+ if(i<0){selectedAnswer=null;q.answer=-999;chooseAnswerLocal(i);return;}
+ if(!db||!player){selectedAnswer=null;toast('Sign in to check answers securely.');return;}
+ const rpcName=matchId&&!practiceMode?'submit_arena_answer':'check_arena_practice_answer';
+ const args=matchId&&!practiceMode
+  ?{p_match_id:matchId,p_question_index:currentQuestion,p_selected_index:i}
+  :{p_question_id:q.questionId,p_selected_index:i};
+ const {data,error}=await db.rpc(rpcName,args);
+ if(error||!data?.accepted){selectedAnswer=null;toast(error?.message||'Answer could not be checked.');return;}
+ selectedAnswer=null;
+ q.answer=data.correct_index;
+ if(data.explanation)q.explanation=data.explanation;
  chooseAnswerLocal(i);
- if(matchId&&!practiceMode){ownAnswered=Object.values(questionStates).filter(x=>x==='answered').length;sendMatchEvent('answer',{question_index:currentQuestion,selected_index:i,score,answered:ownAnswered});db.from('match_answers').upsert({match_id:matchId,user_id:player.id,question_index:currentQuestion,selected_index:i,correct:i===questions[currentQuestion%questions.length].answer},{onConflict:'match_id,user_id,question_index'}).then(({error})=>{if(error)console.warn(error);});}
+ if(matchId&&!practiceMode){
+  ownAnswered=Object.values(questionStates).filter(x=>x==='answered').length;
+  await sendMatchEvent('answer',{question_index:currentQuestion,selected_index:i,correct:data.correct,score,answered:ownAnswered});
+ }
 };
 const renderQuestionLocal=renderQuestion;
 renderQuestion=function(){renderQuestionLocal();if(matchId&&!practiceMode)sendMatchEvent('progress',{question_index:currentQuestion,answered:ownAnswered,score});};
 const finishMatchLocal=finishMatch;
 finishMatch=async function(){
  if(!matchId||matchSaved){finishMatchLocal();return;}
- matchSaved=true;await sendMatchEvent('finish',{score,answered:ownAnswered});
- const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],correctIndex:q.answer,explanation:q.explanation,selectedIndex:questionStates[i]==='answered'?(answerSelections[i]??null):null,status:questionStates[i]||'not-visited'}));
- const answered=items.filter(x=>x.selectedIndex!==null).length,correct=items.filter(x=>x.selectedIndex===x.correctIndex).length;
- const result=correct>opponentScore?'win':correct<opponentScore?'loss':'draw';
- const {error}=await db.from('match_history').insert({match_id:matchId,user_id:player.id,opponent_name:opponentName,opponent_score:opponentScore,correct,answered,total:questions.length,items,result});
- if(error)console.warn('History save:',error.message);
- matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:questions.length,items,opponent_name:opponentName,opponent_score:opponentScore,result});renderMatchHistory();
- clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Match report saved to your account.');await exitOnline();
+ const finishedMatchId=matchId;
+ const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
+ const {data,error}=await db.rpc('finish_arena_match',{p_match_id:finishedMatchId,p_items:items});
+ if(error||!data?.saved){toast(error?.message||'Could not securely save match results.');return;}
+ matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
+ const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
+ matchHistory.unshift({date:new Date().toLocaleString(),cloudId:finishedMatchId,correct:data.correct,answered:data.answered,total:data.total,items:trustedItems,opponent_name:opponentName,opponent_score:data.opponent_score,result:data.result});
+ renderMatchHistory();
+ clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Verified match report saved.');await exitOnline();
 };
 function drawMessage(m){const box=document.getElementById('chatMessages');if(box.querySelector('[data-mid="'+m.id+'"]'))return;const div=document.createElement('div');div.className='message';div.dataset.mid=m.id;const b=document.createElement('strong');b.textContent=(m.display_name||'Player')+': ';div.append(b,document.createTextNode(m.body));box.append(div);box.scrollTop=box.scrollHeight;}
 async function loadMessages(){const {data}=await db.from('match_messages').select('*').eq('match_id',matchId).order('created_at').limit(100);const box=document.getElementById('chatMessages');box.innerHTML='';(data||[]).forEach(drawMessage);}
