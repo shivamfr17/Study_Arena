@@ -95,6 +95,9 @@ begin
  if not exists(select 1 from public.matches m join public.match_players mp on mp.match_id=m.id where m.id=p_match_id and mp.user_id=v_uid and m.status in ('live','completed')) then
   raise exception 'You are not a participant in this match';
  end if;
+ if not exists(select 1 from public.arena_match_questions where match_id=p_match_id) then
+  perform public.ensure_arena_match_questions(p_match_id);
+ end if;
  select mp.user_id,mp.display_name into v_opponent,v_opponent_name from public.match_players mp where mp.match_id=p_match_id and mp.user_id<>v_uid limit 1;
  select count(*) filter(where a.correct),count(a.question_index) into v_correct,v_answered from public.match_answers a where a.match_id=p_match_id and a.user_id=v_uid;
  select count(*) filter(where a.correct) into v_opp_score from public.match_answers a where a.match_id=p_match_id and a.user_id=v_opponent;
