@@ -1212,7 +1212,7 @@ finishMatch=async function(){
  if(!matchId||matchSaved){finishMatchLocal();return;}
  const finishedMatchId=matchId;
  const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
- const {data,error}=await db.rpc('finish_arena_match',{p_items:items});
+ const {data,error}=await db.rpc('finish_arena_match',{p_match_id:finishedMatchId,p_items:items});
  if(error||!data?.saved){toast(error?.message||'Could not securely save match results.');return;}
  matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
  const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
