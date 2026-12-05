@@ -28,7 +28,13 @@ insert into public.arena_question_keys(question_id,correct_index,explanation) va
 ('starter-math-matrices',1,'Expanding the determinant gives 1.'),
 ('starter-math-double-integral',0,'The repeated sum x+y suggests the substitution u=x+y.'),
 ('starter-physics-kinetic-energy',2,'Kinetic energy is one-half times mass times speed squared.'),
-('starter-chemistry-equilibrium',1,'Products are in the numerator and reactants are in the denominator.')
+('starter-chemistry-equilibrium',1,'Products are in the numerator and reactants are in the denominator.'),
+('practice-starter-math-integration',1,'Use u = cos(x), then integrate 1/(1+u^2) from 0 to 1.'),
+('practice-starter-math-limits',1,'Rationalise the numerator; the limit is 1.'),
+('practice-starter-math-matrices',1,'Expanding the determinant gives 1.'),
+('practice-starter-math-double-integral',0,'The repeated sum x+y suggests the substitution u=x+y.'),
+('practice-starter-physics-kinetic-energy',2,'Kinetic energy is one-half times mass times speed squared.'),
+('practice-starter-chemistry-equilibrium',1,'Products are in the numerator and reactants are in the denominator.')
 on conflict(question_id) do update set correct_index=excluded.correct_index,explanation=excluded.explanation,active=true;
 
 create or replace function public.ensure_arena_match_questions(p_match_id uuid)
@@ -83,6 +89,7 @@ declare v_uid uuid:=auth.uid(); v_correct integer; v_explanation text;
 begin
  if v_uid is null then raise exception 'Sign in is required'; end if;
  if p_selected_index < 0 or p_selected_index > 5 then raise exception 'Invalid option'; end if;
+ if p_question_id is null or p_question_id not like 'practice-%' then raise exception 'Practice question not found'; end if;
  select correct_index,explanation into v_correct,v_explanation from public.arena_question_keys where question_id=p_question_id and active=true;
  if v_correct is null then raise exception 'Question not found'; end if;
  return jsonb_build_object('accepted',true,'correct_index',v_correct,'correct',p_selected_index=v_correct,'explanation',v_explanation);
