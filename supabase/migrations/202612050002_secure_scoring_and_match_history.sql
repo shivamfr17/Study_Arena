@@ -109,7 +109,9 @@ begin
  insert into public.match_history(match_id,user_id,opponent_name,opponent_score,correct,answered,total,items,result)
  select p_match_id,v_uid,coalesce(v_opponent_name,'Opponent'),coalesce(v_opp_score,0),coalesce(v_correct,0),coalesce(v_answered,0),coalesce(v_total,0),v_items,v_result
  where not exists(select 1 from public.match_history h where h.match_id=p_match_id and h.user_id=v_uid);
- update public.matches set status='completed' where id=p_match_id;
+ -- Keep the match live until both players have saved their server-calculated result.
+ update public.matches set status='completed' where id=p_match_id
+ and (select count(*) from public.match_history h where h.match_id=p_match_id)>=2;
  return jsonb_build_object('saved',true,'correct',coalesce(v_correct,0),'answered',coalesce(v_answered,0),'total',coalesce(v_total,0),'opponent_score',coalesce(v_opp_score,0),'result',v_result,'items',v_items);
 end; $$;
 revoke all on function public.finish_arena_match(uuid,jsonb) from public,anon;
