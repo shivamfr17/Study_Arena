@@ -1116,7 +1116,7 @@ async function findOnlineMatch(mode='random',room=''){
   if(data?.status==='matched'){
    queueStop();matchId=data.match_id;opponentId=data.opponent_id;opponentName=data.opponent_name||'Opponent';
    // Both participants retrieve the same immutable random question order from Supabase.
-   const {data:questionSet,error:questionSetError}=await db.rpc('get_arena_match_questions',{p_match_id:matchId});
+   const {data:questionSet,error:questionSetError}=await db.rpc('get_arena_random_match_questions',{p_match_id:matchId});
    if(seq!==matchSequence)return;
    const assignedQuestions=questionSet?.questions;
    if(questionSetError||!Array.isArray(assignedQuestions)||assignedQuestions.length!==6){
@@ -1211,7 +1211,7 @@ chooseAnswer=async function(i){
  const q=matchQuestions[currentQuestion%matchQuestions.length];
  if(i<0){selectedAnswer=null;q.answer=-999;chooseAnswerLocal(i);return;}
  if(!db||!player){selectedAnswer=null;toast('Sign in to check answers securely.');return;}
- const rpcName=matchId&&!practiceMode?'submit_arena_answer':'check_arena_practice_answer';
+ const rpcName=matchId&&!practiceMode?'submit_arena_random_answer':'check_arena_practice_answer';
  const args=matchId&&!practiceMode
   ?{p_match_id:matchId,p_question_index:currentQuestion,p_selected_index:i}
   :{p_question_id:q.questionId,p_selected_index:i};
@@ -1233,7 +1233,7 @@ finishMatch=async function(){
  if(!matchId||matchSaved){finishMatchLocal();return;}
  const finishedMatchId=matchId;
  const items=matchQuestions.map((q,i)=>({index:i,questionId:q.questionId,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
- const {data,error}=await db.rpc('finish_arena_match',{p_match_id:finishedMatchId,p_items:items});
+ const {data,error}=await db.rpc('finish_arena_random_match',{p_match_id:finishedMatchId,p_items:items});
  if(error||!data?.saved){toast(error?.message||'Could not securely save match results.');return;}
  matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
  const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
