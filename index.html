@@ -909,7 +909,7 @@
     const list = document.getElementById('questionList');
     const filtered = questions.filter(q => activeSubject === 'All' || q.subject === activeSubject);
     list.innerHTML = filtered.map((q,i) => `<div class="question-row"><span class="q-number">${String(i+1).padStart(2,'0')}</span><div class="q-info"><strong>${escapeHtml(q.topic)}</strong><small>${escapeHtml(q.subject)} · ${escapeHtml(q.level.replace(' · ',' / '))}</small></div><span class="tag">${q.subject === 'Mathematics' ? 'Maths' : q.subject}</span><button class="btn btn-ghost" data-question-index="${questions.indexOf(q)}">Solve →</button></div>`).join('');
-    list.querySelectorAll('[data-question-index]').forEach(b => b.addEventListener('click', () => { currentQuestion = Number(b.dataset.questionIndex); gameReady=true; showPage('battle'); renderQuestion(); }));
+    list.querySelectorAll('[data-question-index]').forEach(b => b.addEventListener('click', () => { matchQuestions=questions.slice(); practiceMode=false; questionStates={}; answerSelections={}; currentQuestion = Number(b.dataset.questionIndex); gameReady=true; showPage('battle'); renderQuestion(); }));
   }
   function renderLeaderboard() {
     const names = [['1','Aarav S.','2,180','94%','AS'],['2','Meera P.','2,060','91%','MP'],['3','Rohan K.','1,940','88%','RK'],['4','Ananya R.','1,850','86%','AR'],['5','You','1,240','72%','ST']];
