@@ -32,7 +32,7 @@ grant all on public.arena_random_match_questions to service_role;
 insert into public.arena_question_keys(question_id,correct_index,explanation,active) values
 ('arena-math-limits-001',0,'Using the standard limit \\(\\lim_{x\\to0}\\frac{\\sin ax}{ax}=1\\), the expression tends to \\(3/5\\).',true),
 ('arena-math-determinants-001',0,'For a 2 by 2 matrix, the determinant is ad − bc. Therefore, 1×4 − 2×3 = −2.',true),
-('arena-math-differentiation-001',2,'Differentiate using the chain rule: \\(f'(x)=\\frac{2x}{1+x^2}\\). Substituting x = 1 gives 1.',true),
+('arena-math-differentiation-001',2,'The derivative by the chain rule is \\(2x/(1+x^2)\\). Substituting x = 1 gives 1.',true),
 ('arena-math-integration-001',1,'An antiderivative is \\(x^3+x^2+x\\). Its value from 0 to 1 is 1 + 1 + 1 = 3.',true),
 ('arena-math-quadratics-001',2,'Factorise: \\(x^2-5x+6=(x-2)(x-3)\\). Hence the roots are 2 and 3.',true),
 ('arena-math-maxima-001',1,'Complete the square: \\(y=25-(x-5)^2\\). The maximum value is 25 at x = 5.',true),
