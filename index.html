@@ -1188,15 +1188,17 @@ function showOpponentProgress(){const el=document.getElementById('matchOpponentR
 const chooseAnswerLocal=chooseAnswer;
 chooseAnswer=async function(i){
  if(selectedAnswer!==null)return;
+ selectedAnswer=-2;
  const q=questions[currentQuestion%questions.length];
- if(i<0){q.answer=-999;chooseAnswerLocal(i);return;}
- if(!db||!player){toast('Sign in to check answers securely.');return;}
+ if(i<0){selectedAnswer=null;q.answer=-999;chooseAnswerLocal(i);return;}
+ if(!db||!player){selectedAnswer=null;toast('Sign in to check answers securely.');return;}
  const rpcName=matchId&&!practiceMode?'submit_arena_answer':'check_arena_practice_answer';
  const args=matchId&&!practiceMode
   ?{p_match_id:matchId,p_question_index:currentQuestion,p_selected_index:i}
   :{p_question_id:q.questionId,p_selected_index:i};
  const {data,error}=await db.rpc(rpcName,args);
- if(error||!data?.accepted){toast(error?.message||'Answer could not be checked.');return;}
+ if(error||!data?.accepted){selectedAnswer=null;toast(error?.message||'Answer could not be checked.');return;}
+ selectedAnswer=null;
  q.answer=data.correct_index;
  if(data.explanation)q.explanation=data.explanation;
  chooseAnswerLocal(i);
