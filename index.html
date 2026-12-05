@@ -686,7 +686,6 @@
     if (name === 'battle' && gameReady && !timerHandle) startTimer();
   }
   function renderMath(source, target) {
-    // Normalise doubled backslashes from stored question data before recognising TeX delimiters.
     // Escape regular text and render LaTeX delimiters through KaTeX. Display equations get their own scrollable block.
     if (!window.katex) {
       target.innerHTML = '<div class="math-fallback">Mathematical rendering needs an internet connection to load KaTeX.\n\n' + escapeHtml(source) + '</div>';
