@@ -59,6 +59,9 @@ begin
  if not exists(select 1 from public.matches m join public.match_players mp on mp.match_id=m.id where m.id=p_match_id and m.status='live' and mp.user_id=v_uid and mp.left_at is null) then
   raise exception 'You are not an active player in this match';
  end if;
+ if exists(select 1 from public.match_history h where h.match_id=p_match_id and h.user_id=v_uid) then
+  raise exception 'You have already submitted this match';
+ end if;
  perform public.ensure_arena_match_questions(p_match_id);
  select mq.question_id,qk.correct_index,qk.explanation into v_question_id,v_correct_index,v_explanation
  from public.arena_match_questions mq join public.arena_question_keys qk on qk.question_id=mq.question_id
