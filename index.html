@@ -648,6 +648,9 @@
     }
   ];
 
+  // Keep the practice list local; online battles load a shared server-assigned set.
+  let matchQuestions = questions.slice();
+
   const pages = ['home','play','practice','papers','battle','history','leaderboard','profile'];
   const pageNames = {home:'Home / Overview', play:'Play / Choose a mode', practice:'Practice / Question bank', papers:'PYQ Papers / Previous year papers', battle:'Play / Battle arena', history:'Match History / Review', leaderboard:'Leaderboard / Rankings', profile:'Profile / Account'};
   let currentPage = 'home';
@@ -707,7 +710,7 @@
 
 
   function recordCurrentMatch(){
-    const items = questions.map((q,i)=>({
+    const items = matchQuestions.map((q,i)=>({
       index:i, subject:q.subject, topic:q.topic, prompt:q.prompt, math:q.math,
       options:[...q.options], correctIndex:q.answer, explanation:q.explanation,
       selectedIndex: questionStates[i]==='answered' ? (answerSelections[i] ?? null) : null,
@@ -715,7 +718,7 @@
     }));
     const answered=items.filter(x=>x.selectedIndex!==null).length;
     const correct=items.filter(x=>x.selectedIndex===x.correctIndex).length;
-    matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:questions.length,items});
+    matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:matchQuestions.length,items});
     renderMatchHistory();
   }
   function renderMatchHistory(){
@@ -758,14 +761,14 @@
   }
 
   function renderQuestion() {
-    const q = questions[currentQuestion % questions.length];
+    const q = matchQuestions[currentQuestion % matchQuestions.length];
     selectedAnswer = null;
-    document.getElementById('questionCounter').textContent = (currentQuestion % questions.length) + 1;
-    document.getElementById('cbtQnum').textContent = (currentQuestion % questions.length) + 1;
+    document.getElementById('questionCounter').textContent = (currentQuestion % matchQuestions.length) + 1;
+    document.getElementById('cbtQnum').textContent = (currentQuestion % matchQuestions.length) + 1;
     document.getElementById('questionSubject').textContent = q.subject.toUpperCase() + ' · ' + q.topic.toUpperCase();
     document.querySelectorAll('[data-cbt-subject]').forEach(b=>b.classList.toggle('active',b.dataset.cbtSubject===q.subject));
     renderPalette();
-    document.getElementById('difficultyText').textContent = q.level;
+    document.getElementById('difficultyText').textContent = q.level + ' · CURATED JEE PRACTICE (NOT OFFICIAL PYQ)';
     document.getElementById('questionPrompt').textContent = q.prompt;
     const mathBox = document.getElementById('questionMath');
     mathBox.classList.remove('large-math'); mathScale = 1; mathBox.style.fontSize = '';
@@ -783,7 +786,7 @@
     if (selectedAnswer !== null) return;
     selectedAnswer = index;
     if(!practiceMode){ questionStates[currentQuestion] = index >= 0 ? 'answered' : 'unanswered'; answerSelections[currentQuestion] = index >= 0 ? index : null; }
-    const q = questions[currentQuestion % questions.length];
+    const q = matchQuestions[currentQuestion % matchQuestions.length];
     renderPalette();
     const correct = index === q.answer;
     if (correct && !practiceMode) score++;
@@ -825,7 +828,7 @@
 
   function renderPalette(){
     const el=document.getElementById('questionPalette'); if(!el)return;
-    el.innerHTML=questions.map((q,i)=>{const state=questionStates[i]||'unanswered';const review=markedForReview.has(i);let cls=review?(state==='answered'?'answered-review':'review'):(state==='answered'?'answered':(i===currentQuestion?'unanswered':''));return `<button class="palette-btn ${cls} ${i===currentQuestion?'current':''}" data-palette="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join('');
+    el.innerHTML=matchQuestions.map((q,i)=>{const state=questionStates[i]||'unanswered';const review=markedForReview.has(i);let cls=review?(state==='answered'?'answered-review':'review'):(state==='answered'?'answered':(i===currentQuestion?'unanswered':''));return `<button class="palette-btn ${cls} ${i===currentQuestion?'current':''}" data-palette="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join('');
     el.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>{currentQuestion=Number(b.dataset.palette);renderQuestion();}));
   }
 
@@ -930,9 +933,9 @@
   document.getElementById('cbtSubjects').querySelectorAll('[data-cbt-subject]').forEach(b=>b.addEventListener('click',()=>{const idx=questions.findIndex(q=>q.subject===b.dataset.cbtSubject);if(idx>=0){currentQuestion=idx;renderQuestion();}}));
   document.getElementById('chatToggle').addEventListener('click',()=>{const box=document.getElementById('chatContent');box.classList.toggle('open');document.getElementById('chatToggle').textContent=box.classList.contains('open')?'Close chat':'Open chat';});
   document.getElementById('viewInstructions').addEventListener('click',()=>toast('Choose one option, mark questions for review, and use Save & Next to continue.'));
-  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${questions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
+  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
 
-  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % questions.length === 0) { finishMatch(); } else renderQuestion(); });
+  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
   document.getElementById('quitBattle').addEventListener('click', () => { clearInterval(timerHandle); timerHandle=null; gameReady=false; showPage('play'); });
   document.getElementById('mathLarger').addEventListener('click', () => { mathScale=Math.min(1.5,mathScale+.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
   document.getElementById('mathSmaller').addEventListener('click', () => { mathScale=Math.max(.8,mathScale-.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
@@ -1112,6 +1115,22 @@ async function findOnlineMatch(mode='random',room=''){
   if(data?.status==='waiting'){document.getElementById('matchSub').textContent='You are queued. Waiting for another JEE student…';if(!queueTimer)queueTimer=setInterval(poll,2200);return;}
   if(data?.status==='matched'){
    queueStop();matchId=data.match_id;opponentId=data.opponent_id;opponentName=data.opponent_name||'Opponent';
+   // Both participants retrieve the same immutable random question order from Supabase.
+   const {data:questionSet,error:questionSetError}=await db.rpc('get_arena_match_questions',{p_match_id:matchId});
+   if(seq!==matchSequence)return;
+   const assignedQuestions=questionSet?.questions;
+   if(questionSetError||!Array.isArray(assignedQuestions)||assignedQuestions.length!==6){
+    document.getElementById('matchOverlay').classList.remove('show');
+    toast('Could not load the shared JEE question set: '+(questionSetError?.message||'expected six questions'));
+    await exitOnline();
+    return;
+   }
+   matchQuestions=assignedQuestions.map(q=>({
+    questionId:q.question_id,subject:q.subject,topic:q.topic,level:q.level,
+    prompt:q.prompt,math:q.math||'',options:Array.isArray(q.options)?q.options:[],
+    answer:null,explanation:'',sourceLabel:q.source_label||'Curated JEE practice'
+   }));
+
    document.getElementById('opponentVideoName').textContent=opponentName;document.getElementById('opponentVideoAvatar').textContent=opponentName.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
    document.getElementById('matchOpponentName').textContent=opponentName;document.getElementById('matchOpponentRating').textContent=(data.opponent_rating||1200)+' rating';document.getElementById('matchOpponentAvatar').textContent=opponentName.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
    document.getElementById('matchOpponentRank').textContent='ONLINE PLAYER';document.getElementById('opponentRatingStat').textContent=String(data.opponent_rating||1200);
@@ -1184,12 +1203,12 @@ async function setupMatchRealtime(){
  await chatChannel.subscribe();
 }
 async function sendMatchEvent(event,payload){if(matchChannel)await matchChannel.send({type:'broadcast',event,payload:{...payload,user_id:player.id}});}
-function showOpponentProgress(){const el=document.getElementById('matchOpponentRating');if(el)el.textContent=opponentScore+' pts · '+opponentAnswered+'/'+questions.length+' answered';}
+function showOpponentProgress(){const el=document.getElementById('matchOpponentRating');if(el)el.textContent=opponentScore+' pts · '+opponentAnswered+'/'+matchQuestions.length+' answered';}
 const chooseAnswerLocal=chooseAnswer;
 chooseAnswer=async function(i){
  if(selectedAnswer!==null)return;
  selectedAnswer=-2;
- const q=questions[currentQuestion%questions.length];
+ const q=matchQuestions[currentQuestion%matchQuestions.length];
  if(i<0){selectedAnswer=null;q.answer=-999;chooseAnswerLocal(i);return;}
  if(!db||!player){selectedAnswer=null;toast('Sign in to check answers securely.');return;}
  const rpcName=matchId&&!practiceMode?'submit_arena_answer':'check_arena_practice_answer';
@@ -1213,7 +1232,7 @@ const finishMatchLocal=finishMatch;
 finishMatch=async function(){
  if(!matchId||matchSaved){finishMatchLocal();return;}
  const finishedMatchId=matchId;
- const items=questions.map((q,i)=>({index:i,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
+ const items=matchQuestions.map((q,i)=>({index:i,questionId:q.questionId,subject:q.subject,topic:q.topic,prompt:q.prompt,math:q.math,options:[...q.options],explanation:q.explanation,status:questionStates[i]||'not-visited'}));
  const {data,error}=await db.rpc('finish_arena_match',{p_match_id:finishedMatchId,p_items:items});
  if(error||!data?.saved){toast(error?.message||'Could not securely save match results.');return;}
  matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
