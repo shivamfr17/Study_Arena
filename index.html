@@ -745,6 +745,8 @@
     document.getElementById('answerOptions').querySelectorAll('.answer').forEach(btn => btn.addEventListener('click', () => chooseAnswer(Number(btn.dataset.answer))));
     const explanation = document.getElementById('explanation'); explanation.classList.remove('show');
     document.getElementById('nextQuestion').disabled = true;
+    document.getElementById('nextQuestion').textContent = practiceMode ? 'Back to questions' : 'Save & Next →';
+    document.getElementById('submitTest').textContent = practiceMode ? 'Finish practice' : 'Submit Test';
     document.getElementById('answerStatus').textContent = 'Choose an answer.';
     document.getElementById('markReview').textContent = markedForReview.has(currentQuestion) ? '★ Marked for Review' : '☆ Mark for Review';
     resetTimer();
@@ -937,7 +939,7 @@
   document.getElementById('cbtSubjects').querySelectorAll('[data-cbt-subject]').forEach(b=>b.addEventListener('click',()=>{const idx=questions.findIndex(q=>q.subject===b.dataset.cbtSubject);if(idx>=0){currentQuestion=idx;renderQuestion();}}));
   document.getElementById('chatToggle').addEventListener('click',()=>{const box=document.getElementById('chatContent');box.classList.toggle('open');document.getElementById('chatToggle').textContent=box.classList.contains('open')?'Close chat':'Open chat';});
   document.getElementById('viewInstructions').addEventListener('click',()=>toast('Choose one option, mark questions for review, and use Save & Next to continue.'));
-  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
+  document.getElementById('submitTest').addEventListener('click',()=>{if(practiceMode){clearInterval(timerHandle);timerHandle=null;practiceMode=false;showPage('practice');return;}const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
 
   document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;clearInterval(timerHandle);timerHandle=null;showPage('practice');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
   document.getElementById('quitBattle').addEventListener('click', () => { clearInterval(timerHandle); timerHandle=null; gameReady=false; showPage('play'); });
@@ -1212,7 +1214,7 @@ finishMatch=async function(){
  matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
  const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
  matchHistory.unshift({date:new Date().toLocaleString(),cloudId:finishedMatchId,correct:data.correct,answered:data.answered,total:data.total,items:trustedItems,opponent_name:opponentName,opponent_score:data.opponent_score,result:data.result});
- renderMatchHistory();
+ renderMatchHistory();updateDashboardStats();updateOwnMatchCard();
  clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Verified match report saved.');await exitOnline();
 };
 function drawMessage(m){const box=document.getElementById('chatMessages');if(box.querySelector('[data-mid="'+m.id+'"]'))return;const div=document.createElement('div');div.className='message';div.dataset.mid=m.id;const b=document.createElement('strong');b.textContent=(m.display_name||'Player')+': ';div.append(b,document.createTextNode(m.body));box.append(div);box.scrollTop=box.scrollHeight;}
