@@ -615,38 +615,9 @@
       console.error('Matchmaking code did not initialize.');
     }
   }, true);
-  const questions = [
-    {
-      subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE MAIN · MEDIUM', prompt: 'Evaluate the following integral.', math: String.raw`\[ I=\int_{0}^{\pi/2}\frac{\sin x}{1+\cos^2 x}\,dx \]`,
-      options: [String.raw`\(\frac{\pi}{2}\)`, String.raw`\(\frac{\pi}{4}\)`, String.raw`\(\ln 2\)`, String.raw`\(1\)`], questionId: 'practice-starter-math-integration',
-      explanation: String.raw`Put \(u=\cos x\), so \(du=-\sin x\,dx\). The limits change from \(1\) to \(0\). Thus \(I=\int_0^1\frac{1}{1+u^2}\,du=\left[\tan^{-1}u\right]_0^1=\frac{\pi}{4}\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Limits', level: 'JEE MAIN · EASY', prompt: 'Evaluate the limit.', math: String.raw`\[ \lim_{x\to 0}\frac{\sqrt{1+x}-\sqrt{1-x}}{x} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(\infty\)`], questionId: 'practice-starter-math-limits',
-      explanation: String.raw`Rationalise the numerator. The expression becomes \(\frac{2}{\sqrt{1+x}+\sqrt{1-x}}\), which tends to \(1\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Matrices', level: 'JEE MAIN · MEDIUM', prompt: 'Find the determinant of the following matrix.', math: String.raw`\[ A=\begin{vmatrix}1&2&3\\0&1&4\\5&6&0\end{vmatrix} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(5\)`, String.raw`\(\, -1\)`], questionId: 'practice-starter-math-matrices',
-      explanation: String.raw`Expanding along the first row gives \(1(0-24)-2(0-20)+3(0-5)=1\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE ADVANCED · CHALLENGE', prompt: 'For the integral below, identify the correct equivalent expression. The full expression is kept on one mathematical line and can be scrolled on smaller screens.', math: String.raw`\[ I=\int_0^1\!\int_0^{1-x}\left(\frac{x+y}{1+x^2+y^2}+\frac{1}{(1+x+y)^2}\right)\,dy\,dx \]`,
-      options: [String.raw`\(\text{Use }u=x+y\)`, String.raw`\(\text{Use }u=x-y\)`, String.raw`\(\text{Use }u=xy\)`, String.raw`\(\text{None of these}\)`], questionId: 'practice-starter-math-double-integral',
-      explanation: String.raw`A useful first substitution is based on the repeated sum \(x+y\). For a real question bank, store the full verified solution alongside the expression.`
-    },
-    {
-      subject: 'Physics', topic: 'Work, Power and Energy', level: 'JEE MAIN · EASY', prompt: 'A body of mass m moves with speed v. Its kinetic energy is:', math: String.raw`\[ K=\,? \]`,
-      options: [String.raw`\(mv\)`, String.raw`\(mv^2\)`, String.raw`\(\frac12 mv^2\)`, String.raw`\(2mv^2\)`], questionId: 'practice-starter-physics-kinetic-energy',
-      explanation: String.raw`The kinetic energy of a body is \(K=\frac12 mv^2\).`
-    },
-    {
-      subject: 'Chemistry', topic: 'Chemical Equilibrium', level: 'JEE MAIN · MEDIUM', prompt: 'For the equilibrium shown, write the expression for the equilibrium constant Kc.', math: String.raw`\[ aA+bB\rightleftharpoons cC+dD \]`,
-      options: [String.raw`\(\frac{[A]^a[B]^b}{[C]^c[D]^d}\)`, String.raw`\(\frac{[C]^c[D]^d}{[A]^a[B]^b}\)`, String.raw`\([A+B+C+D]\)`, String.raw`\(\frac{[C]+[D]}{[A]+[B]}\)`], questionId: 'practice-starter-chemistry-equilibrium',
-      explanation: String.raw`For a general reaction, products appear in the numerator and reactants in the denominator, each raised to their stoichiometric coefficients.`
-    }
-  ];
+  // Practice questions are loaded from Supabase; no demo question bank is shipped in the page.
+  let questions = [];
+  let matchQuestions = [];
 
   const pages = ['home','play','practice','papers','battle','history','leaderboard','profile'];
   const pageNames = {home:'Home / Overview', play:'Play / Choose a mode', practice:'Practice / Question bank', papers:'PYQ Papers / Previous year papers', battle:'Play / Battle arena', history:'Match History / Review', leaderboard:'Leaderboard / Rankings', profile:'Profile / Account'};
@@ -707,7 +678,7 @@
 
 
   function recordCurrentMatch(){
-    const items = questions.map((q,i)=>({
+    const items = matchQuestions.map((q,i)=>({
       index:i, subject:q.subject, topic:q.topic, prompt:q.prompt, math:q.math,
       options:[...q.options], correctIndex:q.answer, explanation:q.explanation,
       selectedIndex: questionStates[i]==='answered' ? (answerSelections[i] ?? null) : null,
@@ -715,7 +686,7 @@
     }));
     const answered=items.filter(x=>x.selectedIndex!==null).length;
     const correct=items.filter(x=>x.selectedIndex===x.correctIndex).length;
-    matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:questions.length,items});
+    matchHistory.unshift({date:new Date().toLocaleString(),correct,answered,total:matchQuestions.length,items});
     renderMatchHistory();
   }
   function renderMatchHistory(){
@@ -758,10 +729,10 @@
   }
 
   function renderQuestion() {
-    const q = questions[currentQuestion % questions.length];
+    const q = matchQuestions[currentQuestion % matchQuestions.length];
     selectedAnswer = null;
-    document.getElementById('questionCounter').textContent = (currentQuestion % questions.length) + 1;
-    document.getElementById('cbtQnum').textContent = (currentQuestion % questions.length) + 1;
+    document.getElementById('questionCounter').textContent = (currentQuestion % matchQuestions.length) + 1;
+    document.getElementById('cbtQnum').textContent = (currentQuestion % matchQuestions.length) + 1;
     document.getElementById('questionSubject').textContent = q.subject.toUpperCase() + ' · ' + q.topic.toUpperCase();
     document.querySelectorAll('[data-cbt-subject]').forEach(b=>b.classList.toggle('active',b.dataset.cbtSubject===q.subject));
     renderPalette();
@@ -783,7 +754,7 @@
     if (selectedAnswer !== null) return;
     selectedAnswer = index;
     if(!practiceMode){ questionStates[currentQuestion] = index >= 0 ? 'answered' : 'unanswered'; answerSelections[currentQuestion] = index >= 0 ? index : null; }
-    const q = questions[currentQuestion % questions.length];
+    const q = matchQuestions[currentQuestion % matchQuestions.length];
     renderPalette();
     const correct = index === q.answer;
     if (correct && !practiceMode) score++;
@@ -825,7 +796,7 @@
 
   function renderPalette(){
     const el=document.getElementById('questionPalette'); if(!el)return;
-    el.innerHTML=questions.map((q,i)=>{const state=questionStates[i]||'unanswered';const review=markedForReview.has(i);let cls=review?(state==='answered'?'answered-review':'review'):(state==='answered'?'answered':(i===currentQuestion?'unanswered':''));return `<button class="palette-btn ${cls} ${i===currentQuestion?'current':''}" data-palette="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join('');
+    el.innerHTML=matchQuestions.map((q,i)=>{const state=questionStates[i]||'unanswered';const review=markedForReview.has(i);let cls=review?(state==='answered'?'answered-review':'review'):(state==='answered'?'answered':(i===currentQuestion?'unanswered':''));return `<button class="palette-btn ${cls} ${i===currentQuestion?'current':''}" data-palette="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join('');
     el.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>{currentQuestion=Number(b.dataset.palette);renderQuestion();}));
   }
 
@@ -904,13 +875,50 @@
 
   function renderQuestionList() {
     const list = document.getElementById('questionList');
+    if (!questions.length) { list.innerHTML = '<div class="history-empty">Loading questions from the question bank…</div>'; return; }
     const filtered = questions.filter(q => activeSubject === 'All' || q.subject === activeSubject);
-    list.innerHTML = filtered.map((q,i) => `<div class="question-row"><span class="q-number">${String(i+1).padStart(2,'0')}</span><div class="q-info"><strong>${escapeHtml(q.topic)}</strong><small>${escapeHtml(q.subject)} · ${escapeHtml(q.level.replace(' · ',' / '))}</small></div><span class="tag">${q.subject === 'Mathematics' ? 'Maths' : q.subject}</span><button class="btn btn-ghost" data-question-index="${questions.indexOf(q)}">Solve →</button></div>`).join('');
-    list.querySelectorAll('[data-question-index]').forEach(b => b.addEventListener('click', () => { currentQuestion = Number(b.dataset.questionIndex); gameReady=true; showPage('battle'); renderQuestion(); }));
+    list.innerHTML = filtered.map((q,i) => `<div class="question-row"><span class="q-number">${String(i+1).padStart(2,'0')}</span><div class="q-info"><strong>${escapeHtml(q.topic)}</strong><small>${escapeHtml(q.subject)} · ${escapeHtml((q.level||'').replace(' · ',' / '))}</small></div><span class="tag">${q.subject === 'Mathematics' ? 'Maths' : escapeHtml(q.subject)}</span><button class="btn btn-ghost" data-question-id="${escapeHtml(q.questionId)}">Solve →</button></div>`).join('');
+    list.querySelectorAll('[data-question-id]').forEach(b => b.addEventListener('click', () => {
+      const q = questions.find(x => x.questionId === b.dataset.questionId);
+      if (!q) return;
+      matchQuestions = [q]; currentQuestion = 0; practiceMode = true; gameReady = true;
+      questionStates = {}; answerSelections = {}; markedForReview.clear(); score = 0;
+      showPage('battle'); renderQuestion();
+    }));
   }
-  function renderLeaderboard() {
-    const names = [['1','Aarav S.','2,180','94%','AS'],['2','Meera P.','2,060','91%','MP'],['3','Rohan K.','1,940','88%','RK'],['4','Ananya R.','1,850','86%','AR'],['5','You','1,240','72%','ST']];
-    document.getElementById('leaderboardRows').innerHTML = names.map((n,i) => `<div class="leader-row ${i===4?'current':''}"><span class="rank">#${n[0]}</span><div class="leader-user"><div class="avatar">${n[4]}</div><strong>${n[1]}</strong></div><span>${n[2]} pts</span><span>${n[3]}</span></div>`).join('');
+  async function loadPracticeQuestions() {
+    const list = document.getElementById('questionList');
+    if (!db || !player) { list.innerHTML = '<div class="history-empty">Sign in to load the question bank and check answers securely.</div>'; return; }
+    list.innerHTML = '<div class="history-empty">Loading question bank…</div>';
+    const {data,error} = await db.from('arena_question_bank')
+      .select('question_id,subject,topic,level,prompt,math,options,exam_name,exam_year,exam_date,session_label,shift_label,source_label')
+      .eq('active',true).order('subject').order('topic');
+    if (error) { list.innerHTML = '<div class="history-empty">Could not load questions: '+escapeHtml(error.message)+'</div>'; return; }
+    questions = (data || []).map(q => ({
+      questionId:q.question_id, subject:q.subject, topic:q.topic, level:q.level,
+      prompt:q.prompt, math:q.math||'', options:Array.isArray(q.options)?q.options:[],
+      examName:q.exam_name, examYear:q.exam_year, examDate:q.exam_date,
+      session:q.session_label, shift:q.shift_label, sourceLabel:q.source_label,
+      answer:null, explanation:''
+    }));
+    renderQuestionList();
+    const count=document.getElementById('practiceQuestionCount');
+    if(count) count.textContent=questions.length+' questions in the bank';
+    const homeCount=document.getElementById('homeQuestionCount');
+    if(homeCount) homeCount.textContent=questions.length+' questions available';
+  }
+  async function renderLeaderboard() {
+    const root=document.getElementById('leaderboardRows');
+    if(!db || !player){root.innerHTML='<div class="history-empty">Sign in to view the live player rankings.</div>';return;}
+    root.innerHTML='<div class="history-empty">Loading live ratings…</div>';
+    const {data,error}=await db.from('profiles').select('id,username,display_name,rating').order('rating',{ascending:false}).limit(50);
+    if(error){root.innerHTML='<div class="history-empty">Could not load rankings: '+escapeHtml(error.message)+'</div>';return;}
+    if(!data?.length){root.innerHTML='<div class="history-empty">No ranked players yet. Play a battle to appear here.</div>';return;}
+    root.innerHTML=data.map((p,i)=>{
+      const name=p.username||p.display_name||'Player';
+      const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+      return `<div class="leader-row ${p.id===player.id?'current':''}"><span class="rank">#${i+1}</span><div class="leader-user"><div class="avatar">${initials}</div><strong>${escapeHtml(name)}</strong></div><span>${Number(p.rating||1200).toLocaleString()} pts</span><span>—</span></div>`;
+    }).join('');
   }
   document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p=b.dataset.go; showPage(p); if(p==='battle') renderQuestion(); }));
@@ -927,12 +935,12 @@
   // Private-room joining is handled by the Supabase-backed handler below.
 
   document.getElementById('markReview').addEventListener('click',()=>{if(markedForReview.has(currentQuestion))markedForReview.delete(currentQuestion);else markedForReview.add(currentQuestion);document.getElementById('markReview').textContent=markedForReview.has(currentQuestion)?'★ Marked for Review':'☆ Mark for Review';renderPalette();});
-  document.getElementById('cbtSubjects').querySelectorAll('[data-cbt-subject]').forEach(b=>b.addEventListener('click',()=>{const idx=questions.findIndex(q=>q.subject===b.dataset.cbtSubject);if(idx>=0){currentQuestion=idx;renderQuestion();}}));
+  document.getElementById('cbtSubjects').querySelectorAll('[data-cbt-subject]').forEach(b=>b.addEventListener('click',()=>{const idx=matchQuestions.findIndex(q=>q.subject===b.dataset.cbtSubject);if(idx>=0){currentQuestion=idx;renderQuestion();}}));
   document.getElementById('chatToggle').addEventListener('click',()=>{const box=document.getElementById('chatContent');box.classList.toggle('open');document.getElementById('chatToggle').textContent=box.classList.contains('open')?'Close chat':'Open chat';});
   document.getElementById('viewInstructions').addEventListener('click',()=>toast('Choose one option, mark questions for review, and use Save & Next to continue.'));
-  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${questions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
+  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this session? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
 
-  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % questions.length === 0) { finishMatch(); } else renderQuestion(); });
+  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
   document.getElementById('quitBattle').addEventListener('click', () => { clearInterval(timerHandle); timerHandle=null; gameReady=false; showPage('play'); });
   document.getElementById('mathLarger').addEventListener('click', () => { mathScale=Math.min(1.5,mathScale+.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
   document.getElementById('mathSmaller').addEventListener('click', () => { mathScale=Math.max(.8,mathScale-.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
@@ -953,79 +961,6 @@
   window.addEventListener('pagehide',()=>{if(localMediaStream)localMediaStream.getTracks().forEach(t=>t.stop());});
   document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const input=document.getElementById('chatInput'); const val=input.value.trim(); if(!val)return; const div=document.createElement('div'); div.className='message'; const strong=document.createElement('strong'); strong.textContent='You: '; div.append(strong,document.createTextNode(val)); document.getElementById('chatMessages').append(div); input.value=''; document.getElementById('chatMessages').scrollTop=99999; });
   document.getElementById('leaderFilter').addEventListener('change', () => toast('Sample leaderboard view selected.'));
-
-
-  function clearMatchTimers(){matchTimers.forEach(clearTimeout);matchTimers=[];}
-  function beginMatchmaking(mode='random', roomCode=''){
-    clearMatchTimers();
-    const sequence=++matchSequence;
-    gameReady=false;
-    if(timerHandle){clearInterval(timerHandle);timerHandle=null;}
-    currentQuestion=0; score=0;
-    const overlay=document.getElementById('matchOverlay');
-    if (!overlay) { console.error('Matchmaking overlay missing.'); toast('Match screen failed to load. Refresh the page.'); return; }
-    const title=document.getElementById('matchTitle'), sub=document.getElementById('matchSub');
-    const eyebrow=document.getElementById('matchEyebrow'), spinner=document.getElementById('matchSpinner');
-    const ready=document.getElementById('readyNumber'), progress=document.getElementById('matchProgress');
-    const opponentName=document.getElementById('matchOpponentName'), opponentRating=document.getElementById('matchOpponentRating');
-    eyebrow.textContent=mode==='private'?'PRIVATE ROOM · CONNECTING':'JEE ARENA · MATCHMAKING';
-    title.textContent=mode==='private'?'Joining room':'Finding opponent';
-    sub.textContent=mode==='private'?'Connecting to room '+roomCode+'…':'Searching for a player around your rating…';
-    opponentName.textContent='Searching…'; opponentRating.textContent='Finding rival';
-    document.getElementById('matchOpponentAvatar').textContent='?';
-    spinner.style.display='block'; ready.style.display='none'; ready.textContent='10'; progress.style.width='0%';
-    overlay.classList.add('show');
-    const matchDelay=mode==='private'?1200:3800;
-    matchTimers.push(setTimeout(()=>{
-      if(sequence!==matchSequence)return;
-      opponentName.textContent=mode==='private'?'Friend joined':'Opponent';
-      opponentRating.textContent='1,215 rating';
-      document.getElementById('matchOpponentAvatar').textContent=mode==='private'?'FR':'RK';
-      document.getElementById('matchOpponentRank').textContent=mode==='private'?'FRIEND MATCH':'PLATINUM II';
-      document.getElementById('opponentRatingStat').textContent=mode==='private'?'—':'1,215';
-      if(mode==='private'){
-        document.getElementById('opponentSchool').textContent='Profile not shared';
-        document.getElementById('opponentLearning').textContent='Learning · Not specified';
-        document.getElementById('opponentLocation').textContent='📍 Location not shared';
-      } else {
-        document.getElementById('opponentSchool').textContent='Demo Junior College';
-        document.getElementById('opponentLearning').textContent='Learning · Allen';
-        document.getElementById('opponentLocation').textContent='📍 Maharashtra, India';
-      }
-      document.getElementById('matchCountLabel').textContent='Battle begins in';
-      eyebrow.textContent='MATCH FOUND · PLAYER BATTLE CARD';
-      title.textContent='PLAYER VS PLAYER';
-      sub.textContent='Check your rival’s stats. Battle starts when the countdown ends.';
-      spinner.style.display='none';
-      ready.style.display='block';
-      let remaining=10;
-      ready.textContent=remaining;
-      ready.classList.remove('pop'); void ready.offsetWidth; ready.classList.add('pop');
-      const tick=()=>{
-        if(sequence!==matchSequence)return;
-        progress.style.width=((10-remaining)/10*100)+'%';
-        if(remaining<=0){
-          overlay.classList.remove('show');
-          gameReady=true; practiceMode=false; questionStates={}; answerSelections={}; markedForReview.clear(); score=0; currentQuestion=0; matchStartedAt=Date.now();
-          showPage('battle');
-          renderQuestion();
-          startTimer();
-          toast('Battle started. Good luck!');
-          return;
-        }
-        remaining--;
-        ready.textContent=remaining;
-        ready.classList.remove('pop'); void ready.offsetWidth; ready.classList.add('pop');
-        matchTimers.push(setTimeout(tick,1000));
-      };
-      matchTimers.push(setTimeout(tick,1000));
-    },matchDelay));
-  }
-  document.getElementById('cancelMatch').addEventListener('click',()=>{
-    matchSequence++; clearMatchTimers();
-    document.getElementById('matchOverlay').classList.remove('show');
-    gameReady=false; toast('Matchmaking cancelled.');
-  });
 
 
 // ==================== ONLINE MULTIPLAYER ====================
