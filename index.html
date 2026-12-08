@@ -613,8 +613,7 @@
   let questions = [];
   let matchQuestions = [];
 
-  // Keep the practice list local; online battles load a shared server-assigned set.
-  // Shared question arrays are populated from the database for practice and matches.
+  // Practice and competitive matches both use database-backed question records.
 
   const pages = ['home','play','practice','papers','battle','history','leaderboard','profile'];
   const pageNames = {home:'Home / Overview', play:'Play / Choose a mode', practice:'Practice / Question bank', papers:'PYQ Papers / Previous year papers', battle:'Play / Battle arena', history:'Match History / Review', leaderboard:'Leaderboard / Rankings', profile:'Profile / Account'};
@@ -930,7 +929,7 @@
   document.getElementById('subjectFilters').querySelectorAll('[data-subject]').forEach(b => b.addEventListener('click', () => { activeSubject=b.dataset.subject; document.querySelectorAll('[data-subject]').forEach(x=>x.classList.toggle('active',x===b)); renderQuestionList(); }));
   
   document.getElementById('friendMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Challenge a friend'; document.getElementById('roomDescription').textContent='Enter your friend’s room code to join their challenge.'; document.getElementById('roomCode').focus(); });
-  document.getElementById('privateMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Private room'; document.getElementById('roomDescription').textContent='Create a demo room code or enter a friend’s code.'; });
+  document.getElementById('privateMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Private room'; document.getElementById('roomDescription').textContent='Create a room code or enter a friend’s code.'; });
   // Private-room creation is handled by the Supabase-backed handler below.
   // Private-room joining is handled by the Supabase-backed handler below.
 
@@ -1058,7 +1057,7 @@ async function loadHistory(){
 }
 if(db){
  db.auth.getSession().then(async({data})=>{player=data.session?.user||null;if(player)await loadProfile();else authUI();});
- db.auth.onAuthStateChange(async(_e,session)=>{player=session?.user||null;if(player)await loadProfile();else{profile=null;authUI();}});
+ db.auth.onAuthStateChange(async(_e,session)=>{player=session?.user||null;if(player)await loadProfile();else{profile=null;questions=[];matchQuestions=[];authUI();renderQuestionList();renderLeaderboard();}});
 }else authUI();
 
 function queueStop(){if(queueTimer){clearInterval(queueTimer);queueTimer=null;}}
