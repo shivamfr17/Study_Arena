@@ -528,7 +528,7 @@
           </div>
           <div class="profile-save-row"><button class="btn btn-primary" id="saveProfile" type="submit">Save profile</button><span class="notice" id="profileMessage" aria-live="polite"></span></div>
         </form>
-        <div class="stat-line"><div class="stat"><strong id="profileRating">1,200</strong><span>Rating</span></div><div class="stat"><strong id="profileBattles">0</strong><span>Battles played</span></div><div class="stat"><strong id="profileAccuracy">—</strong><span>Accuracy</span></div></div>
+        <div class="stat-line"><div class="stat"><strong id="profileRating">—</strong><span>Rating</span></div><div class="stat"><strong id="profileBattles">0</strong><span>Battles played</span></div><div class="stat"><strong id="profileAccuracy">—</strong><span>Accuracy</span></div></div>
         <div class="settings-list">
           <div class="setting-row"><div><strong>Appearance</strong><small>Choose a comfortable colour theme.</small></div><button class="btn btn-outline" id="profileTheme">Toggle theme</button></div>
           <div class="setting-row"><div><strong>Question display</strong><small>Equations use scalable LaTeX rendering.</small></div><span class="tag">KaTeX</span></div>
@@ -567,7 +567,7 @@
       </div>
       <div class="match-vs">VS</div>
       <div class="match-player opponent">
-        <div class="match-avatar" id="matchOpponentAvatar">RK</div>
+        <div class="match-avatar" id="matchOpponentAvatar">?</div>
         <strong id="matchOpponentName">Opponent</strong>
         <small>Opponent · <span id="matchOpponentRating">1,215 rating</span></small>
         <div class="match-location" id="opponentLocation">📍 Maharashtra, India</div>
@@ -1047,7 +1047,7 @@ document.getElementById('profileForm').addEventListener('submit',async e=>{
  msg.textContent='Saving…';const {error}=await db.from('profiles').update(updates).eq('id',player.id);
  if(error){msg.textContent=error.message.includes('duplicate')?'That username is already taken. Please choose another.':error.message;return;}
  profile={...profile,...updates};await db.auth.updateUser({data:{username,display_name:username}});authUI();
- document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';updateOwnMatchCard();await renderLeaderboard();updateOwnMatchCard();await renderLeaderboard();
+ document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';updateOwnMatchCard();await renderLeaderboard();
 });
 async function loadHistory(){
  const {data,error}=await db.from('match_history').select('*').eq('user_id',player.id).order('created_at',{ascending:false}).limit(50);
