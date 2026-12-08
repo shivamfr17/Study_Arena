@@ -507,9 +507,9 @@
       </section>
 
       <section class="page" id="page-leaderboard">
-        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Live player ratings from Study Arena accounts.</p></div><span class="tag">Global · Rating</span></div>
+        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Live rankings calculated from completed match results.</p></div><span class="tag">Global · Rating</span></div>
         <div class="leaderboard" id="leaderboardRows"><div class="history-empty">Sign in to load rankings.</div></div>
-        <p class="notice">Rankings are ordered by the rating saved in player profiles.</p>
+        <p class="notice">Rankings are ordered by verified wins, then correct answers and completed battles.</p>
       </section>
 
       <section class="page" id="page-profile">
@@ -910,13 +910,13 @@
     const root=document.getElementById('leaderboardRows');
     if(!db || !player){root.innerHTML='<div class="history-empty">Sign in to view live player rankings.</div>';return;}
     root.innerHTML='<div class="history-empty">Loading live ratings…</div>';
-    const {data,error}=await db.from('profiles').select('id,username,display_name,rating').order('rating',{ascending:false}).limit(50);
+    const {data,error}=await db.rpc('get_arena_leaderboard',{p_limit:50});
     if(error){root.innerHTML='<div class="history-empty">Could not load rankings: '+escapeHtml(error.message)+'</div>';return;}
-    if(!data?.length){root.innerHTML='<div class="history-empty">No ranked players yet. Play a battle to appear here.</div>';return;}
+    if(!data?.length){root.innerHTML='<div class="history-empty">No completed battles yet. Finish a battle to enter the leaderboard.</div>';return;}
     root.innerHTML=data.map((p,i)=>{
-      const name=p.username||p.display_name||'Player';
+      const name=p.player_name||'Player';
       const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-      return `<div class="leader-row ${p.id===player.id?'current':''}"><span class="rank">#${i+1}</span><div class="leader-user"><div class="avatar">${initials}</div><strong>${escapeHtml(name)}</strong></div><span>${Number(p.rating||1200).toLocaleString()} pts</span><span>—</span></div>`;
+      return `<div class="leader-row ${p.player_id===player.id?'current':''}"><span class="rank">#${i+1}</span><div class="leader-user"><div class="avatar">${initials}</div><strong>${escapeHtml(name)}</strong></div><span>${Number(p.wins||0)} wins</span><span>${Number(p.accuracy||0)}% accuracy</span></div>`;
     }).join('');
   }
   document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
