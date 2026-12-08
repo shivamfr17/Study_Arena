@@ -50,3 +50,6 @@ end;
 $$;
 revoke all on function public.check_arena_practice_answer(text,integer) from public, anon;
 grant execute on function public.check_arena_practice_answer(text,integer) to authenticated;
+
+grant select on table public.arena_question_bank to authenticated;
+revoke all on table public.arena_question_bank from anon;
