@@ -917,7 +917,7 @@
     if(!data?.length){root.innerHTML='<div class="history-empty">No completed battles yet. Finish a battle to enter the leaderboard.</div>';return;}
     root.innerHTML=data.map((p,i)=>{
       const name=p.player_name||'Player';
-      const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+      const initials=name.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
       return `<div class="leader-row ${p.player_id===player.id?'current':''}"><span class="rank">#${i+1}</span><div class="leader-user"><div class="avatar">${initials}</div><strong>${escapeHtml(name)}</strong></div><span>${Number(p.wins||0)} wins</span><span>${Number(p.accuracy||0)}% accuracy</span></div>`;
     }).join('');
   }
@@ -997,7 +997,7 @@ function updateDashboardStats(){
 }
 function updateOwnMatchCard(){
  const name=profile?.username||profile?.display_name||player?.user_metadata?.name||'You';
- const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ const initials=name.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  set('myDisplayName',name);set('myAvatar',initials||'?');
  set('mySchool',profile?.school||'Not added');
@@ -1018,7 +1018,7 @@ function updateDashboardStats(){
 }
 function updateOwnMatchCard(){
  const name=profile?.username||profile?.display_name||player?.user_metadata?.name||'You';
- const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ const initials=name.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  set('myDisplayName',name);set('myAvatar',initials||'?');
  set('mySchool',profile?.school||'Not added');
