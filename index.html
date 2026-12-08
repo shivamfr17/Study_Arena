@@ -416,13 +416,13 @@
         </div>
         <div class="section-head"><h2>Pick up where you left off</h2><button class="section-link" data-go="practice">View practice →</button></div>
         <div class="resume-row">
-          <div class="resume-meta"><div class="subject-dot">∫</div><div><strong>Definite Integration</strong><small>Mathematics · 8 questions available</small></div></div>
-          <button class="btn btn-outline" data-open-question="0">Continue →</button>
+          <div class="resume-meta"><div class="subject-dot">▤</div><div><strong>JEE question bank</strong><small id="homeQuestionCount">Loading available questions…</small></div></div>
+          <button class="btn btn-outline" data-go="practice">Browse questions →</button>
         </div>
         <div class="stat-line">
-          <div class="stat"><strong>1,240</strong><span>Rating points</span></div>
-          <div class="stat"><strong>6 days</strong><span>Current streak</span></div>
-          <div class="stat"><strong>72%</strong><span>Practice accuracy</span></div>
+          <div class="stat"><strong id="homeRating">—</strong><span>Rating points</span></div>
+          <div class="stat"><strong id="homeBattles">—</strong><span>Battles played</span></div>
+          <div class="stat"><strong id="homeAccuracy">—</strong><span>Match accuracy</span></div>
         </div>
       </section>
 
@@ -437,11 +437,11 @@
           <h3 id="roomTitle">Private room</h3><p id="roomDescription" style="font-size:12px; margin:5px 0 12px;">Create a room or enter a friend's code.</p>
           <div class="room-form"><input class="field" id="roomCode" placeholder="Enter room code" maxlength="8" aria-label="Room code"/><button class="btn btn-primary" id="joinRoom">Join room</button><button class="btn btn-outline" id="createRoom">Create</button></div>
         </div>
-        <p class="notice">Battle rooms in this prototype are simulated locally. Real matchmaking and multiplayer need a connected backend.</p>
+        <p class="notice">Quick match and private rooms use live matchmaking. Sign in to join the queue and play.</p>
       </section>
 
       <section class="page" id="page-practice">
-        <div class="page-head"><div><div class="eyebrow">QUESTION BANK</div><h1>Practice</h1><p>Choose a subject and solve one question at a time.</p></div><button class="btn btn-primary" data-go="battle">Start session →</button></div>
+        <div class="page-head"><div><div class="eyebrow">QUESTION BANK</div><h1>Practice</h1><p>Questions are loaded from the shared database. Answers are checked securely.</p><small class="notice" id="practiceQuestionCount">Sign in to load the question bank.</small></div></div>
         <div class="filter-line" id="subjectFilters">
           <button class="filter active" data-subject="All">All subjects</button><button class="filter" data-subject="Mathematics">Mathematics</button><button class="filter" data-subject="Physics">Physics</button><button class="filter" data-subject="Chemistry">Chemistry</button>
         </div>
@@ -507,9 +507,9 @@
       </section>
 
       <section class="page" id="page-leaderboard">
-        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Climb by playing rated battles.</p></div><select class="field" style="width:auto" id="leaderFilter" aria-label="Leaderboard range"><option>India · This week</option><option>Global · This week</option><option>Friends · All time</option></select></div>
-        <div class="leaderboard" id="leaderboardRows"></div>
-        <p class="notice">Sample rankings for the interface preview.</p>
+        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Live player ratings from Study Arena accounts.</p></div><span class="tag">Global · Rating</span></div>
+        <div class="leaderboard" id="leaderboardRows"><div class="history-empty">Sign in to load rankings.</div></div>
+        <p class="notice">Rankings are ordered by the rating saved in player profiles.</p>
       </section>
 
       <section class="page" id="page-profile">
@@ -551,20 +551,18 @@
     <div class="match-sub" id="matchSub">Searching for a player around your rating…</div>
     <div class="match-players">
       <div class="match-player you">
-        <div class="match-avatar">SA</div>
-        <strong>You</strong>
+        <div class="match-avatar" id="myAvatar">?</div>
+        <strong id="myDisplayName">You</strong>
         <small>Challenger</small>
-        <div class="match-location" id="myLocation">📍 Maharashtra, India</div>
-        <div class="match-rank">GOLD III</div>
+        <div class="match-location" id="myLocation">Location not added</div>
+        <div class="match-rank">PLAYER</div>
         <div class="match-education-wrap">
-          <div class="match-education"><span>School / College</span><b id="mySchool">VIT Pune</b></div>
-          <div class="match-learning" id="myLearning">Learning · Self-study</div>
+          <div class="match-education"><span>School / College</span><b id="mySchool">Not added</b></div>
+          <div class="match-learning" id="myLearning">Student profile</div>
         </div>
         <div class="match-stats">
-          <div class="match-stat"><b>1,240</b><span>Rating</span></div>
-          <div class="match-stat"><b>68%</b><span>Win rate</span></div>
-          <div class="match-stat"><b>42</b><span>Battles</span></div>
-          <div class="match-stat"><b>5 🔥</b><span>Win streak</span></div>
+          <div class="match-stat"><b id="myRatingStat">—</b><span>Rating</span></div>
+          <div class="match-stat"><b id="myBattlesStat">—</b><span>Battles</span></div>
         </div>
       </div>
       <div class="match-vs">VS</div>
@@ -573,17 +571,12 @@
         <strong id="matchOpponentName">Opponent</strong>
         <small>Opponent · <span id="matchOpponentRating">1,215 rating</span></small>
         <div class="match-location" id="opponentLocation">📍 Maharashtra, India</div>
-        <div class="match-rank" id="matchOpponentRank">PLATINUM II</div>
+        <div class="match-rank" id="matchOpponentRank">PLAYER</div>
         <div class="match-education-wrap">
-          <div class="match-education"><span>School / College</span><b id="opponentSchool">Demo Junior College</b></div>
-          <div class="match-learning" id="opponentLearning">Learning · Allen</div>
+          <div class="match-education"><span>School / College</span><b id="opponentSchool">Not added</b></div>
+          <div class="match-learning" id="opponentLearning">Student profile</div>
         </div>
-        <div class="match-stats">
-          <div class="match-stat"><b id="opponentRatingStat">1,215</b><span>Rating</span></div>
-          <div class="match-stat"><b>71%</b><span>Win rate</span></div>
-          <div class="match-stat"><b>58</b><span>Battles</span></div>
-          <div class="match-stat"><b>3 🔥</b><span>Win streak</span></div>
-        </div>
+        <div class="match-stats"><div class="match-stat"><b id="opponentRatingStat">—</b><span>Rating</span></div></div>
       </div>
     </div>
     <div class="match-count-label" id="matchCountLabel">Battle begins in</div>
@@ -947,7 +940,7 @@
   document.getElementById('viewInstructions').addEventListener('click',()=>toast('Choose one option, mark questions for review, and use Save & Next to continue.'));
   document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
 
-  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
+  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;clearInterval(timerHandle);timerHandle=null;showPage('practice');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
   document.getElementById('quitBattle').addEventListener('click', () => { clearInterval(timerHandle); timerHandle=null; gameReady=false; showPage('play'); });
   document.getElementById('mathLarger').addEventListener('click', () => { mathScale=Math.min(1.5,mathScale+.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
   document.getElementById('mathSmaller').addEventListener('click', () => { mathScale=Math.max(.8,mathScale-.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
@@ -967,7 +960,7 @@
   document.querySelectorAll('[data-reaction]').forEach(b=>b.addEventListener('click',()=>{const emoji=b.dataset.reaction;const pop=document.createElement('div');pop.className='reaction-pop';pop.textContent=emoji;document.body.append(pop);setTimeout(()=>pop.remove(),1200);const msg=document.createElement('div');msg.className='message';const who=document.createElement('strong');who.textContent='You: ';msg.append(who,document.createTextNode(emoji+' reaction'));const list=document.getElementById('chatMessages');list.append(msg);list.scrollTop=list.scrollHeight;}));
   window.addEventListener('pagehide',()=>{if(localMediaStream)localMediaStream.getTracks().forEach(t=>t.stop());});
   document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const input=document.getElementById('chatInput'); const val=input.value.trim(); if(!val)return; const div=document.createElement('div'); div.className='message'; const strong=document.createElement('strong'); strong.textContent='You: '; div.append(strong,document.createTextNode(val)); document.getElementById('chatMessages').append(div); input.value=''; document.getElementById('chatMessages').scrollTop=99999; });
-  document.getElementById('leaderFilter').addEventListener('change', () => toast('Sample leaderboard view selected.'));
+  document.getElementById('leaderFilter')?.addEventListener('change', renderLeaderboard);
 
 
   function clearMatchTimers(){matchTimers.forEach(clearTimeout);matchTimers=[];}
