@@ -918,7 +918,7 @@
     }).join('');
   }
   document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p=b.dataset.go; showPage(p); if(p==='battle') renderQuestion(); }));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p=b.dataset.go; showPage(p); if(p==='battle' && matchQuestions.length) renderQuestion(); if(p==='leaderboard')renderLeaderboard(); if(p==='practice')renderQuestionList(); }));
   document.querySelectorAll('[data-open-question]').forEach(b => b.addEventListener('click', () => { currentQuestion=Number(b.dataset.openQuestion); gameReady=true; showPage('battle'); renderQuestion(); }));
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
   document.getElementById('historyBack').addEventListener('click',()=>showPage('home'));
@@ -990,8 +990,8 @@ async function loadProfile(){
  document.getElementById('profileHeading').textContent=profile.username||profile.display_name||'Your profile';
  document.getElementById('profileSubheading').textContent=[profile.school,profile.class_level,profile.city].filter(Boolean).join(' · ')||'Add your school and student details';
  document.getElementById('profileAvatar').textContent=(profile.username||profile.display_name||'JA').trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
- document.getElementById('profileRating').textContent=profile.rating??1200;
- authUI();await loadHistory();
+ document.getElementById('profileRating').textContent=Number(profile.rating??1200).toLocaleString();
+ authUI();await loadHistory();await loadPracticeQuestions();await renderLeaderboard();updateDashboardStats();updateOwnMatchCard();
 }
 document.getElementById('profileForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('profileMessage');
@@ -1002,14 +1002,35 @@ document.getElementById('profileForm').addEventListener('submit',async e=>{
  msg.textContent='Saving…';const {error}=await db.from('profiles').update(updates).eq('id',player.id);
  if(error){msg.textContent=error.message.includes('duplicate')?'That username is already taken. Please choose another.':error.message;return;}
  profile={...profile,...updates};await db.auth.updateUser({data:{username,display_name:username}});authUI();
- document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';
+ document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';updateOwnMatchCard();await renderLeaderboard();
 });
+function updateDashboardStats(){
+ const totalCorrect=matchHistory.reduce((n,m)=>n+Number(m.correct||0),0);
+ const totalAnswered=matchHistory.reduce((n,m)=>n+Number(m.answered||0),0);
+ const battles=matchHistory.length;
+ const accuracy=totalAnswered?Math.round(totalCorrect/totalAnswered*100)+'%':'—';
+ const rating=Number(profile?.rating??1200);
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('homeRating',rating.toLocaleString());set('homeBattles',String(battles));set('homeAccuracy',accuracy);
+ set('profileBattles',String(battles));set('profileAccuracy',accuracy);
+}
+function updateOwnMatchCard(){
+ const name=profile?.username||profile?.display_name||player?.user_metadata?.name||'You';
+ const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('myDisplayName',name);set('myAvatar',initials||'?');
+ set('mySchool',profile?.school||'Not added');
+ set('myLearning',[profile?.class_level,profile?.exam_target].filter(Boolean).join(' · ')||'Student profile');
+ set('myLocation',[profile?.city,profile?.state].filter(Boolean).join(', ')||'Location not added');
+ set('myRatingStat',Number(profile?.rating??1200).toLocaleString());
+ set('myBattlesStat',String(matchHistory.length));
+}
 async function loadHistory(){
  const {data,error}=await db.from('match_history').select('*').eq('user_id',player.id).order('created_at',{ascending:false}).limit(50);
  if(error){console.warn(error);return;}
  const existing=new Set(matchHistory.map(x=>x.cloudId).filter(Boolean));
  const rows=(data||[]).filter(x=>!existing.has(x.id)).map(x=>({cloudId:x.id,date:new Date(x.created_at).toLocaleString(),correct:x.correct,answered:x.answered,total:x.total,items:x.items,opponent_name:x.opponent_name,opponent_score:x.opponent_score,result:x.result}));
- matchHistory=[...rows,...matchHistory];renderMatchHistory();
+ matchHistory=[...rows,...matchHistory];renderMatchHistory();updateDashboardStats();
 }
 if(db){
  db.auth.getSession().then(async({data})=>{player=data.session?.user||null;if(player)await loadProfile();else authUI();});
