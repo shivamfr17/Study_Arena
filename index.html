@@ -416,13 +416,13 @@
         </div>
         <div class="section-head"><h2>Pick up where you left off</h2><button class="section-link" data-go="practice">View practice →</button></div>
         <div class="resume-row">
-          <div class="resume-meta"><div class="subject-dot">∫</div><div><strong>Definite Integration</strong><small>Mathematics · 8 questions available</small></div></div>
-          <button class="btn btn-outline" data-open-question="0">Continue →</button>
+          <div class="resume-meta"><div class="subject-dot">▤</div><div><strong>JEE question bank</strong><small id="homeQuestionCount">Loading available questions…</small></div></div>
+          <button class="btn btn-outline" data-go="practice">Browse questions →</button>
         </div>
         <div class="stat-line">
-          <div class="stat"><strong>1,240</strong><span>Rating points</span></div>
-          <div class="stat"><strong>6 days</strong><span>Current streak</span></div>
-          <div class="stat"><strong>72%</strong><span>Practice accuracy</span></div>
+          <div class="stat"><strong id="homeRating">—</strong><span>Rating points</span></div>
+          <div class="stat"><strong id="homeBattles">—</strong><span>Battles played</span></div>
+          <div class="stat"><strong id="homeAccuracy">—</strong><span>Match accuracy</span></div>
         </div>
       </section>
 
@@ -437,11 +437,11 @@
           <h3 id="roomTitle">Private room</h3><p id="roomDescription" style="font-size:12px; margin:5px 0 12px;">Create a room or enter a friend's code.</p>
           <div class="room-form"><input class="field" id="roomCode" placeholder="Enter room code" maxlength="8" aria-label="Room code"/><button class="btn btn-primary" id="joinRoom">Join room</button><button class="btn btn-outline" id="createRoom">Create</button></div>
         </div>
-        <p class="notice">Battle rooms in this prototype are simulated locally. Real matchmaking and multiplayer need a connected backend.</p>
+        <p class="notice">Quick match and private rooms use live matchmaking. Sign in to join the queue and play.</p>
       </section>
 
       <section class="page" id="page-practice">
-        <div class="page-head"><div><div class="eyebrow">QUESTION BANK</div><h1>Practice</h1><p>Choose a subject and solve one question at a time.</p></div><button class="btn btn-primary" data-go="battle">Start session →</button></div>
+        <div class="page-head"><div><div class="eyebrow">QUESTION BANK</div><h1>Practice</h1><p>Questions are loaded from the shared database. Answers are checked securely.</p><small class="notice" id="practiceQuestionCount">Sign in to load the question bank.</small></div></div>
         <div class="filter-line" id="subjectFilters">
           <button class="filter active" data-subject="All">All subjects</button><button class="filter" data-subject="Mathematics">Mathematics</button><button class="filter" data-subject="Physics">Physics</button><button class="filter" data-subject="Chemistry">Chemistry</button>
         </div>
@@ -507,9 +507,9 @@
       </section>
 
       <section class="page" id="page-leaderboard">
-        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Climb by playing rated battles.</p></div><select class="field" style="width:auto" id="leaderFilter" aria-label="Leaderboard range"><option>India · This week</option><option>Global · This week</option><option>Friends · All time</option></select></div>
-        <div class="leaderboard" id="leaderboardRows"></div>
-        <p class="notice">Sample rankings for the interface preview.</p>
+        <div class="page-head"><div><div class="eyebrow">THE LADDER</div><h1>Leaderboard</h1><p>Live rankings calculated from completed match results.</p></div><span class="tag">Global · All time</span></div>
+        <div class="leaderboard" id="leaderboardRows"><div class="history-empty">Sign in to load rankings.</div></div>
+        <p class="notice">Rankings are ordered by verified wins, then correct answers and completed battles.</p>
       </section>
 
       <section class="page" id="page-profile">
@@ -528,7 +528,7 @@
           </div>
           <div class="profile-save-row"><button class="btn btn-primary" id="saveProfile" type="submit">Save profile</button><span class="notice" id="profileMessage" aria-live="polite"></span></div>
         </form>
-        <div class="stat-line"><div class="stat"><strong id="profileRating">1,200</strong><span>Rating</span></div><div class="stat"><strong id="profileBattles">0</strong><span>Battles played</span></div><div class="stat"><strong id="profileAccuracy">—</strong><span>Accuracy</span></div></div>
+        <div class="stat-line"><div class="stat"><strong id="profileRating">—</strong><span>Rating</span></div><div class="stat"><strong id="profileBattles">0</strong><span>Battles played</span></div><div class="stat"><strong id="profileAccuracy">—</strong><span>Accuracy</span></div></div>
         <div class="settings-list">
           <div class="setting-row"><div><strong>Appearance</strong><small>Choose a comfortable colour theme.</small></div><button class="btn btn-outline" id="profileTheme">Toggle theme</button></div>
           <div class="setting-row"><div><strong>Question display</strong><small>Equations use scalable LaTeX rendering.</small></div><span class="tag">KaTeX</span></div>
@@ -551,39 +551,32 @@
     <div class="match-sub" id="matchSub">Searching for a player around your rating…</div>
     <div class="match-players">
       <div class="match-player you">
-        <div class="match-avatar">SA</div>
-        <strong>You</strong>
+        <div class="match-avatar" id="myAvatar">?</div>
+        <strong id="myDisplayName">You</strong>
         <small>Challenger</small>
-        <div class="match-location" id="myLocation">📍 Maharashtra, India</div>
-        <div class="match-rank">GOLD III</div>
+        <div class="match-location" id="myLocation">Location not added</div>
+        <div class="match-rank">PLAYER</div>
         <div class="match-education-wrap">
-          <div class="match-education"><span>School / College</span><b id="mySchool">VIT Pune</b></div>
-          <div class="match-learning" id="myLearning">Learning · Self-study</div>
+          <div class="match-education"><span>School / College</span><b id="mySchool">Not added</b></div>
+          <div class="match-learning" id="myLearning">Student profile</div>
         </div>
         <div class="match-stats">
-          <div class="match-stat"><b>1,240</b><span>Rating</span></div>
-          <div class="match-stat"><b>68%</b><span>Win rate</span></div>
-          <div class="match-stat"><b>42</b><span>Battles</span></div>
-          <div class="match-stat"><b>5 🔥</b><span>Win streak</span></div>
+          <div class="match-stat"><b id="myRatingStat">—</b><span>Rating</span></div>
+          <div class="match-stat"><b id="myBattlesStat">—</b><span>Battles</span></div>
         </div>
       </div>
       <div class="match-vs">VS</div>
       <div class="match-player opponent">
-        <div class="match-avatar" id="matchOpponentAvatar">RK</div>
+        <div class="match-avatar" id="matchOpponentAvatar">?</div>
         <strong id="matchOpponentName">Opponent</strong>
-        <small>Opponent · <span id="matchOpponentRating">1,215 rating</span></small>
-        <div class="match-location" id="opponentLocation">📍 Maharashtra, India</div>
-        <div class="match-rank" id="matchOpponentRank">PLATINUM II</div>
+        <small>Opponent · <span id="matchOpponentRating">Waiting for match</span></small>
+        <div class="match-location" id="opponentLocation">Location not added</div>
+        <div class="match-rank" id="matchOpponentRank">PLAYER</div>
         <div class="match-education-wrap">
-          <div class="match-education"><span>School / College</span><b id="opponentSchool">Demo Junior College</b></div>
-          <div class="match-learning" id="opponentLearning">Learning · Allen</div>
+          <div class="match-education"><span>School / College</span><b id="opponentSchool">Not added</b></div>
+          <div class="match-learning" id="opponentLearning">Student profile</div>
         </div>
-        <div class="match-stats">
-          <div class="match-stat"><b id="opponentRatingStat">1,215</b><span>Rating</span></div>
-          <div class="match-stat"><b>71%</b><span>Win rate</span></div>
-          <div class="match-stat"><b>58</b><span>Battles</span></div>
-          <div class="match-stat"><b>3 🔥</b><span>Win streak</span></div>
-        </div>
+        <div class="match-stats"><div class="match-stat"><b id="opponentRatingStat">—</b><span>Rating</span></div></div>
       </div>
     </div>
     <div class="match-count-label" id="matchCountLabel">Battle begins in</div>
@@ -616,41 +609,11 @@
       console.error('Matchmaking code did not initialize.');
     }
   }, true);
-  const questions = [
-    {
-      subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE MAIN · MEDIUM', prompt: 'Evaluate the following integral.', math: String.raw`\[ I=\int_{0}^{\pi/2}\frac{\sin x}{1+\cos^2 x}\,dx \]`,
-      options: [String.raw`\(\frac{\pi}{2}\)`, String.raw`\(\frac{\pi}{4}\)`, String.raw`\(\ln 2\)`, String.raw`\(1\)`], questionId: 'practice-starter-math-integration',
-      explanation: String.raw`Put \(u=\cos x\), so \(du=-\sin x\,dx\). The limits change from \(1\) to \(0\). Thus \(I=\int_0^1\frac{1}{1+u^2}\,du=\left[\tan^{-1}u\right]_0^1=\frac{\pi}{4}\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Limits', level: 'JEE MAIN · EASY', prompt: 'Evaluate the limit.', math: String.raw`\[ \lim_{x\to 0}\frac{\sqrt{1+x}-\sqrt{1-x}}{x} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(\infty\)`], questionId: 'practice-starter-math-limits',
-      explanation: String.raw`Rationalise the numerator. The expression becomes \(\frac{2}{\sqrt{1+x}+\sqrt{1-x}}\), which tends to \(1\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Matrices', level: 'JEE MAIN · MEDIUM', prompt: 'Find the determinant of the following matrix.', math: String.raw`\[ A=\begin{vmatrix}1&2&3\\0&1&4\\5&6&0\end{vmatrix} \]`,
-      options: [String.raw`\(0\)`, String.raw`\(1\)`, String.raw`\(5\)`, String.raw`\(\, -1\)`], questionId: 'practice-starter-math-matrices',
-      explanation: String.raw`Expanding along the first row gives \(1(0-24)-2(0-20)+3(0-5)=1\).`
-    },
-    {
-      subject: 'Mathematics', topic: 'Definite Integration', level: 'JEE ADVANCED · CHALLENGE', prompt: 'For the integral below, identify the correct equivalent expression. The full expression is kept on one mathematical line and can be scrolled on smaller screens.', math: String.raw`\[ I=\int_0^1\!\int_0^{1-x}\left(\frac{x+y}{1+x^2+y^2}+\frac{1}{(1+x+y)^2}\right)\,dy\,dx \]`,
-      options: [String.raw`\(\text{Use }u=x+y\)`, String.raw`\(\text{Use }u=x-y\)`, String.raw`\(\text{Use }u=xy\)`, String.raw`\(\text{None of these}\)`], questionId: 'practice-starter-math-double-integral',
-      explanation: String.raw`A useful first substitution is based on the repeated sum \(x+y\). For a real question bank, store the full verified solution alongside the expression.`
-    },
-    {
-      subject: 'Physics', topic: 'Work, Power and Energy', level: 'JEE MAIN · EASY', prompt: 'A body of mass m moves with speed v. Its kinetic energy is:', math: String.raw`\[ K=\,? \]`,
-      options: [String.raw`\(mv\)`, String.raw`\(mv^2\)`, String.raw`\(\frac12 mv^2\)`, String.raw`\(2mv^2\)`], questionId: 'practice-starter-physics-kinetic-energy',
-      explanation: String.raw`The kinetic energy of a body is \(K=\frac12 mv^2\).`
-    },
-    {
-      subject: 'Chemistry', topic: 'Chemical Equilibrium', level: 'JEE MAIN · MEDIUM', prompt: 'For the equilibrium shown, write the expression for the equilibrium constant Kc.', math: String.raw`\[ aA+bB\rightleftharpoons cC+dD \]`,
-      options: [String.raw`\(\frac{[A]^a[B]^b}{[C]^c[D]^d}\)`, String.raw`\(\frac{[C]^c[D]^d}{[A]^a[B]^b}\)`, String.raw`\([A+B+C+D]\)`, String.raw`\(\frac{[C]+[D]}{[A]+[B]}\)`], questionId: 'practice-starter-chemistry-equilibrium',
-      explanation: String.raw`For a general reaction, products appear in the numerator and reactants in the denominator, each raised to their stoichiometric coefficients.`
-    }
-  ];
+  // Practice questions are loaded from Supabase, not bundled demo content.
+  let questions = [];
+  let matchQuestions = [];
 
-  // Keep the practice list local; online battles load a shared server-assigned set.
-  let matchQuestions = questions.slice();
+  // Practice and competitive matches both use database-backed question records.
 
   const pages = ['home','play','practice','papers','battle','history','leaderboard','profile'];
   const pageNames = {home:'Home / Overview', play:'Play / Choose a mode', practice:'Practice / Question bank', papers:'PYQ Papers / Previous year papers', battle:'Play / Battle arena', history:'Match History / Review', leaderboard:'Leaderboard / Rankings', profile:'Profile / Account'};
@@ -782,6 +745,8 @@
     document.getElementById('answerOptions').querySelectorAll('.answer').forEach(btn => btn.addEventListener('click', () => chooseAnswer(Number(btn.dataset.answer))));
     const explanation = document.getElementById('explanation'); explanation.classList.remove('show');
     document.getElementById('nextQuestion').disabled = true;
+    document.getElementById('nextQuestion').textContent = practiceMode ? 'Back to questions' : 'Save & Next →';
+    document.getElementById('submitTest').textContent = practiceMode ? 'Finish practice' : 'Submit Test';
     document.getElementById('answerStatus').textContent = 'Choose an answer.';
     document.getElementById('markReview').textContent = markedForReview.has(currentQuestion) ? '★ Marked for Review' : '☆ Mark for Review';
     resetTimer();
@@ -911,16 +876,53 @@
 
   function renderQuestionList() {
     const list = document.getElementById('questionList');
+    if (!questions.length) { list.innerHTML = '<div class="history-empty">Loading questions from the question bank…</div>'; return; }
     const filtered = questions.filter(q => activeSubject === 'All' || q.subject === activeSubject);
-    list.innerHTML = filtered.map((q,i) => `<div class="question-row"><span class="q-number">${String(i+1).padStart(2,'0')}</span><div class="q-info"><strong>${escapeHtml(q.topic)}</strong><small>${escapeHtml(q.subject)} · ${escapeHtml(q.level.replace(' · ',' / '))}</small></div><span class="tag">${q.subject === 'Mathematics' ? 'Maths' : q.subject}</span><button class="btn btn-ghost" data-question-index="${questions.indexOf(q)}">Solve →</button></div>`).join('');
-    list.querySelectorAll('[data-question-index]').forEach(b => b.addEventListener('click', () => { matchQuestions=questions.slice(); practiceMode=false; questionStates={}; answerSelections={}; currentQuestion = Number(b.dataset.questionIndex); gameReady=true; showPage('battle'); renderQuestion(); }));
+    list.innerHTML = filtered.map((q,i) => `<div class="question-row"><span class="q-number">${String(i+1).padStart(2,'0')}</span><div class="q-info"><strong>${escapeHtml(q.topic)}</strong><small>${escapeHtml(q.subject)} · ${escapeHtml((q.level||'').replace(' · ',' / '))}</small></div><span class="tag">${q.subject === 'Mathematics' ? 'Maths' : escapeHtml(q.subject)}</span><button class="btn btn-ghost" data-question-id="${escapeHtml(q.questionId)}">Solve →</button></div>`).join('');
+    list.querySelectorAll('[data-question-id]').forEach(b => b.addEventListener('click', () => {
+      const q = questions.find(x => x.questionId === b.dataset.questionId);
+      if (!q) return;
+      matchQuestions = [q]; currentQuestion = 0; practiceMode = true; gameReady = true;
+      questionStates = {}; answerSelections = {}; markedForReview.clear(); score = 0;
+      showPage('battle'); renderQuestion();
+    }));
   }
-  function renderLeaderboard() {
-    const names = [['1','Aarav S.','2,180','94%','AS'],['2','Meera P.','2,060','91%','MP'],['3','Rohan K.','1,940','88%','RK'],['4','Ananya R.','1,850','86%','AR'],['5','You','1,240','72%','ST']];
-    document.getElementById('leaderboardRows').innerHTML = names.map((n,i) => `<div class="leader-row ${i===4?'current':''}"><span class="rank">#${n[0]}</span><div class="leader-user"><div class="avatar">${n[4]}</div><strong>${n[1]}</strong></div><span>${n[2]} pts</span><span>${n[3]}</span></div>`).join('');
+  async function loadPracticeQuestions() {
+    const list = document.getElementById('questionList');
+    if (!db || !player) { list.innerHTML = '<div class="history-empty">Sign in to load the question bank and check answers securely.</div>'; return; }
+    list.innerHTML = '<div class="history-empty">Loading question bank…</div>';
+    const {data,error} = await db.from('arena_question_bank')
+      .select('question_id,subject,topic,level,prompt,math,options,exam_name,exam_year,exam_date,session_label,shift_label,source_label')
+      .eq('active',true).order('subject').order('topic');
+    if (error) { list.innerHTML = '<div class="history-empty">Could not load questions: '+escapeHtml(error.message)+'</div>'; return; }
+    questions = (data || []).map(q => ({
+      questionId:q.question_id, subject:q.subject, topic:q.topic, level:q.level,
+      prompt:q.prompt, math:q.math||'', options:Array.isArray(q.options)?q.options:[],
+      examName:q.exam_name, examYear:q.exam_year, examDate:q.exam_date,
+      session:q.session_label, shift:q.shift_label, sourceLabel:q.source_label,
+      answer:null, explanation:''
+    }));
+    renderQuestionList();
+    const count=document.getElementById('practiceQuestionCount');
+    if(count) count.textContent=questions.length+' questions in the bank';
+    const homeCount=document.getElementById('homeQuestionCount');
+    if(homeCount) homeCount.textContent=questions.length+' questions available';
+  }
+  async function renderLeaderboard() {
+    const root=document.getElementById('leaderboardRows');
+    if(!db || !player){root.innerHTML='<div class="history-empty">Sign in to view live player rankings.</div>';return;}
+    root.innerHTML='<div class="history-empty">Loading live ratings…</div>';
+    const {data,error}=await db.rpc('get_arena_leaderboard',{p_limit:50});
+    if(error){root.innerHTML='<div class="history-empty">Could not load rankings: '+escapeHtml(error.message)+'</div>';return;}
+    if(!data?.length){root.innerHTML='<div class="history-empty">No completed battles yet. Finish a battle to enter the leaderboard.</div>';return;}
+    root.innerHTML=data.map((p,i)=>{
+      const name=p.player_name||'Player';
+      const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+      return `<div class="leader-row ${p.player_id===player.id?'current':''}"><span class="rank">#${i+1}</span><div class="leader-user"><div class="avatar">${initials}</div><strong>${escapeHtml(name)}</strong></div><span>${Number(p.wins||0)} wins</span><span>${Number(p.accuracy||0)}% accuracy</span></div>`;
+    }).join('');
   }
   document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p=b.dataset.go; showPage(p); if(p==='battle') renderQuestion(); }));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const p=b.dataset.go; showPage(p); if(p==='battle' && matchQuestions.length) renderQuestion(); if(p==='leaderboard')renderLeaderboard(); if(p==='practice')renderQuestionList(); }));
   document.querySelectorAll('[data-open-question]').forEach(b => b.addEventListener('click', () => { currentQuestion=Number(b.dataset.openQuestion); gameReady=true; showPage('battle'); renderQuestion(); }));
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
   document.getElementById('historyBack').addEventListener('click',()=>showPage('home'));
@@ -929,7 +931,7 @@
   document.getElementById('subjectFilters').querySelectorAll('[data-subject]').forEach(b => b.addEventListener('click', () => { activeSubject=b.dataset.subject; document.querySelectorAll('[data-subject]').forEach(x=>x.classList.toggle('active',x===b)); renderQuestionList(); }));
   
   document.getElementById('friendMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Challenge a friend'; document.getElementById('roomDescription').textContent='Enter your friend’s room code to join their challenge.'; document.getElementById('roomCode').focus(); });
-  document.getElementById('privateMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Private room'; document.getElementById('roomDescription').textContent='Create a demo room code or enter a friend’s code.'; });
+  document.getElementById('privateMatch').addEventListener('click', () => { document.getElementById('roomArea').style.display='block'; document.getElementById('roomTitle').textContent='Private room'; document.getElementById('roomDescription').textContent='Create a room code or enter a friend’s code.'; });
   // Private-room creation is handled by the Supabase-backed handler below.
   // Private-room joining is handled by the Supabase-backed handler below.
 
@@ -937,9 +939,9 @@
   document.getElementById('cbtSubjects').querySelectorAll('[data-cbt-subject]').forEach(b=>b.addEventListener('click',()=>{const idx=questions.findIndex(q=>q.subject===b.dataset.cbtSubject);if(idx>=0){currentQuestion=idx;renderQuestion();}}));
   document.getElementById('chatToggle').addEventListener('click',()=>{const box=document.getElementById('chatContent');box.classList.toggle('open');document.getElementById('chatToggle').textContent=box.classList.contains('open')?'Close chat':'Open chat';});
   document.getElementById('viewInstructions').addEventListener('click',()=>toast('Choose one option, mark questions for review, and use Save & Next to continue.'));
-  document.getElementById('submitTest').addEventListener('click',()=>{const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
+  document.getElementById('submitTest').addEventListener('click',()=>{if(practiceMode){clearInterval(timerHandle);timerHandle=null;practiceMode=false;showPage('practice');return;}const done=Object.values(questionStates).filter(x=>x==='answered').length; if(confirm(`Submit this match? ${done} of ${matchQuestions.length} answered. You can review every solution afterwards.`)){finishMatch();}});
 
-  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;showPage('history');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
+  document.getElementById('nextQuestion').addEventListener('click', () => { if(practiceMode){practiceMode=false;clearInterval(timerHandle);timerHandle=null;showPage('practice');return;} currentQuestion++; if(currentQuestion % matchQuestions.length === 0) { finishMatch(); } else renderQuestion(); });
   document.getElementById('quitBattle').addEventListener('click', () => { clearInterval(timerHandle); timerHandle=null; gameReady=false; showPage('play'); });
   document.getElementById('mathLarger').addEventListener('click', () => { mathScale=Math.min(1.5,mathScale+.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
   document.getElementById('mathSmaller').addEventListener('click', () => { mathScale=Math.max(.8,mathScale-.1); document.getElementById('questionMath').style.fontSize=mathScale+'em'; });
@@ -959,80 +961,7 @@
   document.querySelectorAll('[data-reaction]').forEach(b=>b.addEventListener('click',()=>{const emoji=b.dataset.reaction;const pop=document.createElement('div');pop.className='reaction-pop';pop.textContent=emoji;document.body.append(pop);setTimeout(()=>pop.remove(),1200);const msg=document.createElement('div');msg.className='message';const who=document.createElement('strong');who.textContent='You: ';msg.append(who,document.createTextNode(emoji+' reaction'));const list=document.getElementById('chatMessages');list.append(msg);list.scrollTop=list.scrollHeight;}));
   window.addEventListener('pagehide',()=>{if(localMediaStream)localMediaStream.getTracks().forEach(t=>t.stop());});
   document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const input=document.getElementById('chatInput'); const val=input.value.trim(); if(!val)return; const div=document.createElement('div'); div.className='message'; const strong=document.createElement('strong'); strong.textContent='You: '; div.append(strong,document.createTextNode(val)); document.getElementById('chatMessages').append(div); input.value=''; document.getElementById('chatMessages').scrollTop=99999; });
-  document.getElementById('leaderFilter').addEventListener('change', () => toast('Sample leaderboard view selected.'));
-
-
-  function clearMatchTimers(){matchTimers.forEach(clearTimeout);matchTimers=[];}
-  function beginMatchmaking(mode='random', roomCode=''){
-    clearMatchTimers();
-    const sequence=++matchSequence;
-    gameReady=false;
-    if(timerHandle){clearInterval(timerHandle);timerHandle=null;}
-    currentQuestion=0; score=0;
-    const overlay=document.getElementById('matchOverlay');
-    if (!overlay) { console.error('Matchmaking overlay missing.'); toast('Match screen failed to load. Refresh the page.'); return; }
-    const title=document.getElementById('matchTitle'), sub=document.getElementById('matchSub');
-    const eyebrow=document.getElementById('matchEyebrow'), spinner=document.getElementById('matchSpinner');
-    const ready=document.getElementById('readyNumber'), progress=document.getElementById('matchProgress');
-    const opponentName=document.getElementById('matchOpponentName'), opponentRating=document.getElementById('matchOpponentRating');
-    eyebrow.textContent=mode==='private'?'PRIVATE ROOM · CONNECTING':'JEE ARENA · MATCHMAKING';
-    title.textContent=mode==='private'?'Joining room':'Finding opponent';
-    sub.textContent=mode==='private'?'Connecting to room '+roomCode+'…':'Searching for a player around your rating…';
-    opponentName.textContent='Searching…'; opponentRating.textContent='Finding rival';
-    document.getElementById('matchOpponentAvatar').textContent='?';
-    spinner.style.display='block'; ready.style.display='none'; ready.textContent='10'; progress.style.width='0%';
-    overlay.classList.add('show');
-    const matchDelay=mode==='private'?1200:3800;
-    matchTimers.push(setTimeout(()=>{
-      if(sequence!==matchSequence)return;
-      opponentName.textContent=mode==='private'?'Friend joined':'Opponent';
-      opponentRating.textContent='1,215 rating';
-      document.getElementById('matchOpponentAvatar').textContent=mode==='private'?'FR':'RK';
-      document.getElementById('matchOpponentRank').textContent=mode==='private'?'FRIEND MATCH':'PLATINUM II';
-      document.getElementById('opponentRatingStat').textContent=mode==='private'?'—':'1,215';
-      if(mode==='private'){
-        document.getElementById('opponentSchool').textContent='Profile not shared';
-        document.getElementById('opponentLearning').textContent='Learning · Not specified';
-        document.getElementById('opponentLocation').textContent='📍 Location not shared';
-      } else {
-        document.getElementById('opponentSchool').textContent='Demo Junior College';
-        document.getElementById('opponentLearning').textContent='Learning · Allen';
-        document.getElementById('opponentLocation').textContent='📍 Maharashtra, India';
-      }
-      document.getElementById('matchCountLabel').textContent='Battle begins in';
-      eyebrow.textContent='MATCH FOUND · PLAYER BATTLE CARD';
-      title.textContent='PLAYER VS PLAYER';
-      sub.textContent='Check your rival’s stats. Battle starts when the countdown ends.';
-      spinner.style.display='none';
-      ready.style.display='block';
-      let remaining=10;
-      ready.textContent=remaining;
-      ready.classList.remove('pop'); void ready.offsetWidth; ready.classList.add('pop');
-      const tick=()=>{
-        if(sequence!==matchSequence)return;
-        progress.style.width=((10-remaining)/10*100)+'%';
-        if(remaining<=0){
-          overlay.classList.remove('show');
-          gameReady=true; practiceMode=false; questionStates={}; answerSelections={}; markedForReview.clear(); score=0; currentQuestion=0; matchStartedAt=Date.now();
-          showPage('battle');
-          renderQuestion();
-          startTimer();
-          toast('Battle started. Good luck!');
-          return;
-        }
-        remaining--;
-        ready.textContent=remaining;
-        ready.classList.remove('pop'); void ready.offsetWidth; ready.classList.add('pop');
-        matchTimers.push(setTimeout(tick,1000));
-      };
-      matchTimers.push(setTimeout(tick,1000));
-    },matchDelay));
-  }
-  document.getElementById('cancelMatch').addEventListener('click',()=>{
-    matchSequence++; clearMatchTimers();
-    document.getElementById('matchOverlay').classList.remove('show');
-    gameReady=false; toast('Matchmaking cancelled.');
-  });
+  document.getElementById('leaderFilter')?.addEventListener('change', renderLeaderboard);
 
 
 // ==================== ONLINE MULTIPLAYER ====================
@@ -1056,6 +985,48 @@ document.getElementById('authGoogle').onclick=async()=>{
  const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://shivamfr17.github.io/Study_Arena/'} });
  if(error)authSay(error.message);
 };
+function updateDashboardStats(){
+ const totalCorrect=matchHistory.reduce((n,m)=>n+Number(m.correct||0),0);
+ const totalAnswered=matchHistory.reduce((n,m)=>n+Number(m.answered||0),0);
+ const battles=matchHistory.length;
+ const accuracy=totalAnswered?Math.round(totalCorrect/totalAnswered*100)+'%':'—';
+ const rating=Number(profile?.rating??1200);
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('homeRating',rating.toLocaleString());set('homeBattles',String(battles));set('homeAccuracy',accuracy);
+ set('profileBattles',String(battles));set('profileAccuracy',accuracy);
+}
+function updateOwnMatchCard(){
+ const name=profile?.username||profile?.display_name||player?.user_metadata?.name||'You';
+ const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('myDisplayName',name);set('myAvatar',initials||'?');
+ set('mySchool',profile?.school||'Not added');
+ set('myLearning',[profile?.class_level,profile?.exam_target].filter(Boolean).join(' · ')||'Student profile');
+ set('myLocation',[profile?.city,profile?.state].filter(Boolean).join(', ')||'Location not added');
+ set('myRatingStat',Number(profile?.rating??1200).toLocaleString());
+ set('myBattlesStat',String(matchHistory.length));
+}
+function updateDashboardStats(){
+ const totalCorrect=matchHistory.reduce((n,m)=>n+Number(m.correct||0),0);
+ const totalAnswered=matchHistory.reduce((n,m)=>n+Number(m.answered||0),0);
+ const battles=matchHistory.length;
+ const accuracy=totalAnswered?Math.round(totalCorrect/totalAnswered*100)+'%':'—';
+ const rating=Number(profile?.rating??1200);
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('homeRating',rating.toLocaleString());set('homeBattles',String(battles));set('homeAccuracy',accuracy);
+ set('profileBattles',String(battles));set('profileAccuracy',accuracy);
+}
+function updateOwnMatchCard(){
+ const name=profile?.username||profile?.display_name||player?.user_metadata?.name||'You';
+ const initials=name.trim().split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ set('myDisplayName',name);set('myAvatar',initials||'?');
+ set('mySchool',profile?.school||'Not added');
+ set('myLearning',[profile?.class_level,profile?.exam_target].filter(Boolean).join(' · ')||'Student profile');
+ set('myLocation',[profile?.city,profile?.state].filter(Boolean).join(', ')||'Location not added');
+ set('myRatingStat',Number(profile?.rating??1200).toLocaleString());
+ set('myBattlesStat',String(matchHistory.length));
+}
 async function loadProfile(){
  const {data,error}=await db.from('profiles').select('*').eq('id',player.id).maybeSingle();
  if(error)console.warn('Profile load:',error.message);
@@ -1065,8 +1036,8 @@ async function loadProfile(){
  document.getElementById('profileHeading').textContent=profile.username||profile.display_name||'Your profile';
  document.getElementById('profileSubheading').textContent=[profile.school,profile.class_level,profile.city].filter(Boolean).join(' · ')||'Add your school and student details';
  document.getElementById('profileAvatar').textContent=(profile.username||profile.display_name||'JA').trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
- document.getElementById('profileRating').textContent=profile.rating??1200;
- authUI();await loadHistory();
+ document.getElementById('profileRating').textContent=Number(profile.rating??1200).toLocaleString();
+ authUI();await loadHistory();await loadPracticeQuestions();await renderLeaderboard();updateDashboardStats();updateOwnMatchCard();
 }
 document.getElementById('profileForm').addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('profileMessage');
@@ -1077,18 +1048,18 @@ document.getElementById('profileForm').addEventListener('submit',async e=>{
  msg.textContent='Saving…';const {error}=await db.from('profiles').update(updates).eq('id',player.id);
  if(error){msg.textContent=error.message.includes('duplicate')?'That username is already taken. Please choose another.':error.message;return;}
  profile={...profile,...updates};await db.auth.updateUser({data:{username,display_name:username}});authUI();
- document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';
+ document.getElementById('profileHeading').textContent=username;document.getElementById('profileSubheading').textContent=[updates.school,updates.class_level,updates.city].filter(Boolean).join(' · ')||'JEE Arena player';document.getElementById('profileAvatar').textContent=username.slice(0,2).toUpperCase();msg.textContent='Profile saved successfully!';updateOwnMatchCard();await renderLeaderboard();
 });
 async function loadHistory(){
  const {data,error}=await db.from('match_history').select('*').eq('user_id',player.id).order('created_at',{ascending:false}).limit(50);
  if(error){console.warn(error);return;}
  const existing=new Set(matchHistory.map(x=>x.cloudId).filter(Boolean));
  const rows=(data||[]).filter(x=>!existing.has(x.id)).map(x=>({cloudId:x.id,date:new Date(x.created_at).toLocaleString(),correct:x.correct,answered:x.answered,total:x.total,items:x.items,opponent_name:x.opponent_name,opponent_score:x.opponent_score,result:x.result}));
- matchHistory=[...rows,...matchHistory];renderMatchHistory();
+ matchHistory=[...rows,...matchHistory];renderMatchHistory();updateDashboardStats();updateOwnMatchCard();
 }
 if(db){
  db.auth.getSession().then(async({data})=>{player=data.session?.user||null;if(player)await loadProfile();else authUI();});
- db.auth.onAuthStateChange(async(_e,session)=>{player=session?.user||null;if(player)await loadProfile();else{profile=null;authUI();}});
+ db.auth.onAuthStateChange(async(_e,session)=>{player=session?.user||null;if(player)await loadProfile();else{profile=null;questions=[];matchQuestions=[];authUI();renderQuestionList();renderLeaderboard();}});
 }else authUI();
 
 function queueStop(){if(queueTimer){clearInterval(queueTimer);queueTimer=null;}}
@@ -1243,7 +1214,7 @@ finishMatch=async function(){
  matchSaved=true;await sendMatchEvent('finish',{answered:data.answered,score:data.correct});
  const trustedItems=(data.items||[]).map((item,i)=>({...items[i],...item}));
  matchHistory.unshift({date:new Date().toLocaleString(),cloudId:finishedMatchId,correct:data.correct,answered:data.answered,total:data.total,items:trustedItems,opponent_name:opponentName,opponent_score:data.opponent_score,result:data.result});
- renderMatchHistory();
+ renderMatchHistory();updateDashboardStats();updateOwnMatchCard();
  clearInterval(timerHandle);timerHandle=null;practiceMode=false;gameReady=false;showPage('history');toast('Verified match report saved.');await exitOnline();
 };
 function drawMessage(m){const box=document.getElementById('chatMessages');if(box.querySelector('[data-mid="'+m.id+'"]'))return;const div=document.createElement('div');div.className='message';div.dataset.mid=m.id;const b=document.createElement('strong');b.textContent=(m.display_name||'Player')+': ';div.append(b,document.createTextNode(m.body));box.append(div);box.scrollTop=box.scrollHeight;}
